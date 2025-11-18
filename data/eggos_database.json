@@ -1,0 +1,864 @@
+{
+  "rarity_config": {
+    "COM": {
+      "name": "Common",
+      "budget": 100,
+      "growth": 0.04
+    },
+    "UNC": {
+      "name": "Uncommon",
+      "budget": 110,
+      "growth": 0.045
+    },
+    "RAR": {
+      "name": "Rare",
+      "budget": 120,
+      "growth": 0.05
+    },
+    "EPIC": {
+      "name": "Epic",
+      "budget": 135,
+      "growth": 0.055
+    },
+    "LEG": {
+      "name": "Legendary",
+      "budget": 150,
+      "growth": 0.06
+    },
+    "MYTH": {
+      "name": "Mythic",
+      "budget": 160,
+      "growth": 0.065
+    }
+  },
+  "eggos": [
+    {
+      "id": 1,
+      "name": "Pobbly",
+      "rarity": "COM",
+      "types": ["SCHLEIM"],
+      "role": "Balanced",
+      "stats_l1": {"hp": 300, "atk": 20, "def": 20, "spd": 15, "fok": 15},
+      "stats_l15": {"hp": 468, "atk": 31, "def": 31, "spd": 23, "fok": 23},
+      "evolution": {"to": "Pobshow", "method": "Spörm + Mutation"},
+      "skill": {
+        "name": "Schalenstoß",
+        "cost": 3,
+        "power": 65,
+        "type": "SCHLEIM",
+        "target": "Single Enemy",
+        "effect": "20% chance to reduce target's DEF by 20% for 2 rounds"
+      }
+    },
+    {
+      "id": 2,
+      "name": "Pobshow",
+      "rarity": "MYTH",
+      "types": ["SCHLEIM", "MUTATION"],
+      "role": "Attacker",
+      "stats_l1": {"hp": 400, "atk": 48, "def": 24, "spd": 24, "fok": 24},
+      "stats_l15": {"hp": 764, "atk": 92, "def": 46, "spd": 46, "fok": 46},
+      "evolution": {"from": "Pobbly"},
+      "skill": {
+        "name": "Mutationswoge",
+        "cost": 5,
+        "power": 85,
+        "type": "MUTATION",
+        "target": "Single Enemy",
+        "effect": "30% chance for random debuff (DEF↓, SPD↓, or FOKUS↓)"
+      }
+    },
+    {
+      "id": 3,
+      "name": "Glimmu",
+      "rarity": "COM",
+      "types": ["ELEKTRO"],
+      "role": "Speedster",
+      "stats_l1": {"hp": 250, "atk": 20, "def": 15, "spd": 25, "fok": 15},
+      "stats_l15": {"hp": 390, "atk": 31, "def": 23, "spd": 39, "fok": 23},
+      "evolution": {"to": "Gliffer", "method": "Spörm + Mutation"},
+      "skill": {
+        "name": "Funkenzwick",
+        "cost": 3,
+        "power": 60,
+        "type": "ELEKTRO",
+        "target": "Single Enemy",
+        "effect": "25% chance to Paralyze/Slow (SPD -30% for 1 round)"
+      }
+    },
+    {
+      "id": 4,
+      "name": "Gliffer",
+      "rarity": "MYTH",
+      "types": ["ELEKTRO", "MUTATION"],
+      "role": "Attacker",
+      "stats_l1": {"hp": 400, "atk": 48, "def": 24, "spd": 24, "fok": 24},
+      "stats_l15": {"hp": 764, "atk": 92, "def": 46, "spd": 46, "fok": 46},
+      "evolution": {"from": "Glimmu"},
+      "skill": {
+        "name": "Blitzbruch",
+        "cost": 5,
+        "power": 85,
+        "type": "ELEKTRO",
+        "target": "Single Enemy",
+        "effect": "If target already slowed/paralyzed → +30% damage"
+      }
+    },
+    {
+      "id": 5,
+      "name": "Rasier",
+      "rarity": "COM",
+      "types": ["GESTEIN"],
+      "role": "Attacker",
+      "stats_l1": {"hp": 250, "atk": 30, "def": 15, "spd": 15, "fok": 15},
+      "stats_l15": {"hp": 390, "atk": 47, "def": 23, "spd": 23, "fok": 23},
+      "evolution": {"to": "Rasierditsch", "method": "Spörm + Mutation"},
+      "skill": {
+        "name": "Klingenschnitt",
+        "cost": 3,
+        "power": 70,
+        "type": "GESTEIN",
+        "target": "Single Enemy",
+        "effect": "20% chance for Bleed (5% maxHP for 2 rounds)"
+      }
+    },
+    {
+      "id": 6,
+      "name": "Rasierditsch",
+      "rarity": "MYTH",
+      "types": ["GESTEIN", "MUTATION"],
+      "role": "Attacker",
+      "stats_l1": {"hp": 400, "atk": 48, "def": 24, "spd": 24, "fok": 24},
+      "stats_l15": {"hp": 764, "atk": 92, "def": 46, "spd": 46, "fok": 46},
+      "evolution": {"from": "Rasier"},
+      "skill": {
+        "name": "Albtraum-Rasur",
+        "cost": 5,
+        "power": 90,
+        "type": "GESTEIN",
+        "target": "Single Enemy",
+        "effect": "If target below 50% HP → guaranteed Critical Hit"
+      }
+    },
+    {
+      "id": 7,
+      "name": "Lumifell",
+      "rarity": "COM",
+      "types": ["NATUR"],
+      "role": "Support",
+      "stats_l1": {"hp": 300, "atk": 15, "def": 20, "spd": 15, "fok": 20},
+      "stats_l15": {"hp": 468, "atk": 23, "def": 31, "spd": 23, "fok": 31},
+      "evolution": {"to": "Lumastar", "method": "Sternenstaub item"},
+      "skill": {
+        "name": "Sanftes Leuchten",
+        "cost": 3,
+        "power": 0,
+        "type": "NATUR",
+        "target": "Single Ally",
+        "effect": "Heals 25% maxHP and removes 1 debuff"
+      }
+    },
+    {
+      "id": 8,
+      "name": "Lumastar",
+      "rarity": "EPIC",
+      "types": ["NATUR", "HIMMEL"],
+      "role": "Support",
+      "stats_l1": {"hp": 400, "atk": 20, "def": 27, "spd": 20, "fok": 28},
+      "stats_l15": {"hp": 708, "atk": 35, "def": 48, "spd": 35, "fok": 50},
+      "evolution": {"from": "Lumifell"},
+      "skill": {
+        "name": "Sternenbalsam",
+        "cost": 4,
+        "power": 0,
+        "type": "HIMMEL",
+        "target": "All Allies",
+        "effect": "Heals all 15% maxHP and grants ATK +10% for 1 round"
+      }
+    },
+    {
+      "id": 9,
+      "name": "Randal",
+      "rarity": "COM",
+      "types": ["NEUTRAL"],
+      "role": "Tank",
+      "stats_l1": {"hp": 400, "atk": 15, "def": 25, "spd": 10, "fok": 10},
+      "stats_l15": {"hp": 624, "atk": 23, "def": 39, "spd": 16, "fok": 16},
+      "evolution": null,
+      "skill": {
+        "name": "Standhaft",
+        "cost": 3,
+        "power": 0,
+        "type": "NEUTRAL",
+        "target": "Self",
+        "effect": "DEF +40% for 2 rounds, draws more aggro"
+      }
+    },
+    {
+      "id": 10,
+      "name": "Pykitty",
+      "rarity": "COM",
+      "types": ["FEUER"],
+      "role": "Speedster",
+      "stats_l1": {"hp": 250, "atk": 20, "def": 15, "spd": 25, "fok": 15},
+      "stats_l15": {"hp": 390, "atk": 31, "def": 23, "spd": 39, "fok": 23},
+      "evolution": {"to": "CandyCat", "method": "Event/Cosmetic"},
+      "skill": {
+        "name": "Flammenpirscher",
+        "cost": 3,
+        "power": 65,
+        "type": "FEUER",
+        "target": "Single Enemy",
+        "effect": "30% chance to Burn (4% maxHP + -10% ATK, 2 rounds)"
+      }
+    },
+    {
+      "id": 11,
+      "name": "Krustein",
+      "rarity": "COM",
+      "types": ["GESTEIN"],
+      "role": "Tank",
+      "stats_l1": {"hp": 400, "atk": 15, "def": 25, "spd": 10, "fok": 10},
+      "stats_l15": {"hp": 624, "atk": 23, "def": 39, "spd": 16, "fok": 16},
+      "evolution": {"to": "Aegiron", "method": "Natural"},
+      "skill": {
+        "name": "Harte Schale",
+        "cost": 3,
+        "power": 0,
+        "type": "GESTEIN",
+        "target": "Self",
+        "effect": "Shield = 20% maxHP for 2 rounds"
+      }
+    },
+    {
+      "id": 12,
+      "name": "Morfrosch",
+      "rarity": "UNC",
+      "types": ["WASSER", "NATUR"],
+      "role": "Balanced",
+      "stats_l1": {"hp": 330, "atk": 22, "def": 22, "spd": 16, "fok": 17},
+      "stats_l15": {"hp": 538, "atk": 36, "def": 36, "spd": 26, "fok": 28},
+      "evolution": null,
+      "skill": {
+        "name": "Moorwelle",
+        "cost": 3,
+        "power": 65,
+        "type": "WASSER",
+        "target": "Single Enemy",
+        "effect": "20% chance to Slow (SPD -30%, 1 round)"
+      }
+    },
+    {
+      "id": 13,
+      "name": "CandyCat",
+      "rarity": "COM",
+      "types": ["NEUTRAL"],
+      "role": "Support",
+      "stats_l1": {"hp": 300, "atk": 15, "def": 20, "spd": 15, "fok": 20},
+      "stats_l15": {"hp": 468, "atk": 23, "def": 31, "spd": 23, "fok": 31},
+      "evolution": {"from": "Pykitty", "method": "Event"},
+      "skill": {
+        "name": "Zuckerschub",
+        "cost": 3,
+        "power": 0,
+        "type": "NEUTRAL",
+        "target": "Single Ally",
+        "effect": "ATK +25% for 2 rounds, then 5% self-damage (crash)"
+      }
+    },
+    {
+      "id": 14,
+      "name": "Chronowurm",
+      "rarity": "UNC",
+      "types": ["ZEIT"],
+      "role": "Caster",
+      "stats_l1": {"hp": 280, "atk": 16, "def": 16, "spd": 16, "fok": 34},
+      "stats_l15": {"hp": 456, "atk": 26, "def": 26, "spd": 26, "fok": 55},
+      "evolution": {"to": "Chronowl", "method": "Natural"},
+      "skill": {
+        "name": "Zeitbiss",
+        "cost": 3,
+        "power": 70,
+        "type": "ZEIT",
+        "target": "Single Enemy",
+        "effect": "30% chance to delay target's turn to end of next round"
+      }
+    },
+    {
+      "id": 15,
+      "name": "Aurumander",
+      "rarity": "UNC",
+      "types": ["FEUER"],
+      "role": "Loot/Support",
+      "stats_l1": {"hp": 330, "atk": 16, "def": 22, "spd": 16, "fok": 23},
+      "stats_l15": {"hp": 538, "atk": 26, "def": 36, "spd": 26, "fok": 37},
+      "evolution": {"to": "Gremgold", "method": "Natural to MYTH"},
+      "skill": {
+        "name": "Goldglut",
+        "cost": 3,
+        "power": 60,
+        "type": "FEUER",
+        "target": "Single Enemy",
+        "effect": "If enemy defeated → +20% extra Shells"
+      }
+    },
+    {
+      "id": 16,
+      "name": "Nachtschleich",
+      "rarity": "UNC",
+      "types": ["DUNKEL"],
+      "role": "Speedster",
+      "stats_l1": {"hp": 280, "atk": 22, "def": 16, "spd": 28, "fok": 16},
+      "stats_l15": {"hp": 456, "atk": 36, "def": 26, "spd": 46, "fok": 26},
+      "evolution": {"to": "Nachtwind", "method": "Natural"},
+      "skill": {
+        "name": "Schattenhieb",
+        "cost": 3,
+        "power": 70,
+        "type": "DUNKEL",
+        "target": "Single Enemy",
+        "effect": "+30% damage vs targets with debuffs"
+      }
+    },
+    {
+      "id": 17,
+      "name": "Aegiron",
+      "rarity": "RAR",
+      "types": ["GESTEIN"],
+      "role": "Tank",
+      "stats_l1": {"hp": 480, "atk": 18, "def": 30, "spd": 12, "fok": 12},
+      "stats_l15": {"hp": 816, "atk": 31, "def": 51, "spd": 20, "fok": 20},
+      "evolution": {"from": "Krustein"},
+      "skill": {
+        "name": "Eiserner Wall",
+        "cost": 4,
+        "power": 0,
+        "type": "GESTEIN",
+        "target": "Team",
+        "effect": "All allies DEF +20% for 2 rounds"
+      }
+    },
+    {
+      "id": 18,
+      "name": "Trassy",
+      "rarity": "RAR",
+      "types": ["DUNKEL"],
+      "role": "Caster",
+      "stats_l1": {"hp": 300, "atk": 18, "def": 18, "spd": 18, "fok": 36},
+      "stats_l15": {"hp": 510, "atk": 31, "def": 31, "spd": 31, "fok": 61},
+      "evolution": null,
+      "skill": {
+        "name": "Trash Talk",
+        "cost": 4,
+        "power": 65,
+        "type": "DUNKEL",
+        "target": "Single Enemy",
+        "effect": "40% chance to Confuse (50% action fails, 2 rounds)"
+      }
+    },
+    {
+      "id": 19,
+      "name": "Psiphon",
+      "rarity": "RAR",
+      "types": ["ZEIT"],
+      "role": "Caster",
+      "stats_l1": {"hp": 300, "atk": 18, "def": 18, "spd": 18, "fok": 36},
+      "stats_l15": {"hp": 510, "atk": 31, "def": 31, "spd": 31, "fok": 61},
+      "evolution": null,
+      "skill": {
+        "name": "Gedankenriss",
+        "cost": 4,
+        "power": 70,
+        "type": "ZEIT",
+        "target": "Single Enemy",
+        "effect": "20% chance to burn 1 crystal from enemy team"
+      }
+    },
+    {
+      "id": 20,
+      "name": "Hypnofalter",
+      "rarity": "RAR",
+      "types": ["DUNKEL", "ZEIT"],
+      "role": "Support",
+      "stats_l1": {"hp": 360, "atk": 18, "def": 24, "spd": 18, "fok": 24},
+      "stats_l15": {"hp": 612, "atk": 31, "def": 41, "spd": 31, "fok": 41},
+      "evolution": null,
+      "skill": {
+        "name": "Traumschleier",
+        "cost": 4,
+        "power": 0,
+        "type": "DUNKEL",
+        "target": "Single Enemy",
+        "effect": "30% chance to Sleep (1-2 rounds, breaks on damage)"
+      }
+    },
+    {
+      "id": 21,
+      "name": "Prismad",
+      "rarity": "EPIC",
+      "types": ["ZEIT"],
+      "role": "Caster",
+      "stats_l1": {"hp": 340, "atk": 20, "def": 20, "spd": 20, "fok": 41},
+      "stats_l15": {"hp": 602, "atk": 35, "def": 35, "spd": 35, "fok": 73},
+      "evolution": null,
+      "skill": {
+        "name": "Spektralstrahl",
+        "cost": 4,
+        "power": 80,
+        "type": "ZEIT",
+        "target": "Single Enemy",
+        "effect": "Ignores 25% of DEF"
+      }
+    },
+    {
+      "id": 22,
+      "name": "Chronowl",
+      "rarity": "EPIC",
+      "types": ["ZEIT", "HIMMEL"],
+      "role": "Support",
+      "stats_l1": {"hp": 400, "atk": 20, "def": 27, "spd": 20, "fok": 28},
+      "stats_l15": {"hp": 708, "atk": 35, "def": 48, "spd": 35, "fok": 50},
+      "evolution": {"from": "Chronowurm"},
+      "skill": {
+        "name": "Zeitwächter",
+        "cost": 4,
+        "power": 0,
+        "type": "ZEIT",
+        "target": "Team",
+        "effect": "Team SPD +20% for 2 rounds"
+      }
+    },
+    {
+      "id": 23,
+      "name": "Vortexel",
+      "rarity": "EPIC",
+      "types": ["MUTATION", "ZEIT"],
+      "role": "Caster",
+      "stats_l1": {"hp": 340, "atk": 20, "def": 20, "spd": 20, "fok": 41},
+      "stats_l15": {"hp": 602, "atk": 35, "def": 35, "spd": 35, "fok": 73},
+      "evolution": null,
+      "skill": {
+        "name": "Mutationswirbel",
+        "cost": 5,
+        "power": 75,
+        "type": "MUTATION",
+        "target": "All Enemies",
+        "effect": "20% chance for random debuff on each hit enemy"
+      }
+    },
+    {
+      "id": 24,
+      "name": "Solaristo",
+      "rarity": "EPIC",
+      "types": ["FEUER", "HIMMEL"],
+      "role": "Caster",
+      "stats_l1": {"hp": 340, "atk": 20, "def": 20, "spd": 20, "fok": 41},
+      "stats_l15": {"hp": 602, "atk": 35, "def": 35, "spd": 35, "fok": 73},
+      "evolution": null,
+      "skill": {
+        "name": "Sonnenkamm",
+        "cost": 4,
+        "power": 75,
+        "type": "FEUER",
+        "target": "All Enemies",
+        "effect": "20% chance to Burn each target"
+      }
+    },
+    {
+      "id": 25,
+      "name": "Dota-Chimäre 1",
+      "rarity": "LEG",
+      "types": ["MUTATION"],
+      "role": "Attacker",
+      "stats_l1": {"hp": 380, "atk": 45, "def": 22, "spd": 22, "fok": 23},
+      "stats_l15": {"hp": 699, "atk": 83, "def": 40, "spd": 40, "fok": 42},
+      "evolution": {"alt_form": "Dota-Chimäre 2"},
+      "skill": {
+        "name": "Bestienkralle",
+        "cost": 5,
+        "power": 90,
+        "type": "MUTATION",
+        "target": "Single Enemy",
+        "effect": "15% chance to immediately execute another Basic Attack"
+      }
+    },
+    {
+      "id": 26,
+      "name": "Dota-Chimäre 2",
+      "rarity": "LEG",
+      "types": ["MUTATION", "DUNKEL"],
+      "role": "Attacker",
+      "stats_l1": {"hp": 380, "atk": 45, "def": 22, "spd": 22, "fok": 23},
+      "stats_l15": {"hp": 699, "atk": 83, "def": 40, "spd": 40, "fok": 42},
+      "evolution": {"alt_form": "Dota-Chimäre 1"},
+      "skill": {
+        "name": "Chaosbiss",
+        "cost": 5,
+        "power": 85,
+        "type": "DUNKEL",
+        "target": "Random Enemy",
+        "effect": "+50% damage if target has DoT active"
+      }
+    },
+    {
+      "id": 27,
+      "name": "Spörm",
+      "rarity": "EPIC",
+      "types": ["MUTATION"],
+      "role": "Support",
+      "stats_l1": {"hp": 400, "atk": 20, "def": 27, "spd": 20, "fok": 28},
+      "stats_l15": {"hp": 708, "atk": 35, "def": 48, "spd": 35, "fok": 50},
+      "evolution": null,
+      "skill": {
+        "name": "Genfunke",
+        "cost": 4,
+        "power": 0,
+        "type": "MUTATION",
+        "target": "Single Ally",
+        "effect": "+20% Crit Chance and +20% FOKUS for 1 round"
+      }
+    },
+    {
+      "id": 28,
+      "name": "Animasku",
+      "rarity": "LEG",
+      "types": ["DUNKEL"],
+      "role": "Caster",
+      "stats_l1": {"hp": 380, "atk": 22, "def": 22, "spd": 22, "fok": 46},
+      "stats_l15": {"hp": 699, "atk": 40, "def": 40, "spd": 40, "fok": 85},
+      "evolution": null,
+      "skill": {
+        "name": "Maskenfluch",
+        "cost": 5,
+        "power": 80,
+        "type": "DUNKEL",
+        "target": "Single Enemy",
+        "effect": "30% chance to Stun for 1 round"
+      }
+    },
+    {
+      "id": 29,
+      "name": "Gremgold",
+      "rarity": "MYTH",
+      "types": ["HIMMEL", "GESTEIN"],
+      "role": "Loot/Support",
+      "stats_l1": {"hp": 480, "atk": 24, "def": 32, "spd": 24, "fok": 32},
+      "stats_l15": {"hp": 917, "atk": 46, "def": 61, "spd": 46, "fok": 61},
+      "evolution": {"from": "Aurumander"},
+      "skill": {
+        "name": "Goldsturm",
+        "cost": 5,
+        "power": 75,
+        "type": "HIMMEL",
+        "target": "All Enemies",
+        "effect": "+15% extra Shells from battles"
+      }
+    },
+    {
+      "id": 30,
+      "name": "Kodaxos",
+      "rarity": "MYTH",
+      "types": ["ZEIT", "DUNKEL"],
+      "role": "Caster",
+      "stats_l1": {"hp": 400, "atk": 24, "def": 24, "spd": 24, "fok": 48},
+      "stats_l15": {"hp": 764, "atk": 46, "def": 46, "spd": 46, "fok": 92},
+      "evolution": null,
+      "skill": {
+        "name": "Zeitversiegelung",
+        "cost": 6,
+        "power": 0,
+        "type": "ZEIT",
+        "target": "Single Enemy",
+        "effect": "Target can only Basic Attack next round"
+      }
+    },
+    {
+      "id": 31,
+      "name": "Wollz",
+      "rarity": "COM",
+      "types": ["NATUR"],
+      "role": "Tank",
+      "stats_l1": {"hp": 400, "atk": 15, "def": 25, "spd": 10, "fok": 10},
+      "stats_l15": {"hp": 624, "atk": 23, "def": 39, "spd": 16, "fok": 16},
+      "evolution": null,
+      "skill": {
+        "name": "Wollwall",
+        "cost": 3,
+        "power": 0,
+        "type": "NATUR",
+        "target": "Team",
+        "effect": "5% damage reduction for team for 2 rounds"
+      }
+    },
+    {
+      "id": 32,
+      "name": "Kiesel",
+      "rarity": "COM",
+      "types": ["GESTEIN"],
+      "role": "Tank",
+      "stats_l1": {"hp": 400, "atk": 15, "def": 25, "spd": 10, "fok": 10},
+      "stats_l15": {"hp": 624, "atk": 23, "def": 39, "spd": 16, "fok": 16},
+      "evolution": null,
+      "skill": {
+        "name": "Steinwurf",
+        "cost": 3,
+        "power": 65,
+        "type": "GESTEIN",
+        "target": "Single Enemy",
+        "effect": "15% chance to Stun for 1 round"
+      }
+    },
+    {
+      "id": 33,
+      "name": "Funki",
+      "rarity": "COM",
+      "types": ["ELEKTRO"],
+      "role": "Attacker",
+      "stats_l1": {"hp": 250, "atk": 30, "def": 15, "spd": 15, "fok": 15},
+      "stats_l15": {"hp": 390, "atk": 47, "def": 23, "spd": 23, "fok": 23},
+      "evolution": null,
+      "skill": {
+        "name": "Funkenkette",
+        "cost": 3,
+        "power": 60,
+        "type": "ELEKTRO",
+        "target": "Random Enemy",
+        "effect": "Chains up to 3x (Power -20% per jump)"
+      }
+    },
+    {
+      "id": 34,
+      "name": "Schattenprank",
+      "rarity": "EPIC",
+      "types": ["DUNKEL"],
+      "role": "Caster",
+      "stats_l1": {"hp": 340, "atk": 20, "def": 20, "spd": 20, "fok": 41},
+      "stats_l15": {"hp": 602, "atk": 35, "def": 35, "spd": 35, "fok": 73},
+      "evolution": null,
+      "skill": {
+        "name": "Dunkler Streich",
+        "cost": 4,
+        "power": 75,
+        "type": "DUNKEL",
+        "target": "Single Enemy",
+        "effect": "20% chance SPD and FOKUS -20% for 2 rounds"
+      }
+    },
+    {
+      "id": 35,
+      "name": "Kristallspitz",
+      "rarity": "EPIC",
+      "types": ["GESTEIN"],
+      "role": "Tank",
+      "stats_l1": {"hp": 540, "atk": 20, "def": 34, "spd": 14, "fok": 13},
+      "stats_l15": {"hp": 956, "atk": 35, "def": 60, "spd": 25, "fok": 23},
+      "evolution": null,
+      "skill": {
+        "name": "Kristallpanzer",
+        "cost": 4,
+        "power": 0,
+        "type": "GESTEIN",
+        "target": "Self",
+        "effect": "DEF +50% for 2 rounds, SPD -20%"
+      }
+    },
+    {
+      "id": 36,
+      "name": "Magmaleim",
+      "rarity": "UNC",
+      "types": ["FEUER", "SCHLEIM"],
+      "role": "Tank",
+      "stats_l1": {"hp": 440, "atk": 16, "def": 28, "spd": 11, "fok": 11},
+      "stats_l15": {"hp": 717, "atk": 26, "def": 46, "spd": 18, "fok": 18},
+      "evolution": null,
+      "skill": {
+        "name": "Lava-Schleier",
+        "cost": 4,
+        "power": 60,
+        "type": "FEUER",
+        "target": "All Enemies",
+        "effect": "20% Burn chance"
+      }
+    },
+    {
+      "id": 37,
+      "name": "Dornling",
+      "rarity": "UNC",
+      "types": ["NATUR", "GESTEIN"],
+      "role": "Tank",
+      "stats_l1": {"hp": 440, "atk": 16, "def": 28, "spd": 11, "fok": 11},
+      "stats_l15": {"hp": 717, "atk": 26, "def": 46, "spd": 18, "fok": 18},
+      "evolution": {"from": "Blattling", "to": "Moosherz"},
+      "skill": {
+        "name": "Dornenrüstung",
+        "cost": 3,
+        "power": 0,
+        "type": "NATUR",
+        "target": "Self",
+        "effect": "20% damage taken reflects back for 2 rounds"
+      }
+    },
+    {
+      "id": 38,
+      "name": "Miwow",
+      "rarity": "UNC",
+      "types": ["HIMMEL"],
+      "role": "Speedster",
+      "stats_l1": {"hp": 280, "atk": 22, "def": 16, "spd": 28, "fok": 16},
+      "stats_l15": {"hp": 456, "atk": 36, "def": 26, "spd": 46, "fok": 26},
+      "evolution": null,
+      "skill": {
+        "name": "Luftsprung",
+        "cost": 3,
+        "power": 65,
+        "type": "HIMMEL",
+        "target": "Single Enemy",
+        "effect": "25% chance to self-buff SPD +20%"
+      }
+    },
+    {
+      "id": 39,
+      "name": "Moosherz",
+      "rarity": "UNC",
+      "types": ["NATUR"],
+      "role": "Support",
+      "stats_l1": {"hp": 330, "atk": 16, "def": 22, "spd": 16, "fok": 23},
+      "stats_l15": {"hp": 538, "atk": 26, "def": 36, "spd": 26, "fok": 37},
+      "evolution": {"from": "Dornling"},
+      "skill": {
+        "name": "Herzheilung",
+        "cost": "3",
+        "power": 0,
+        "type": "NATUR",
+        "target": "Single Ally",
+        "effect": "Heals 30% maxHP"
+      }
+    },
+    {
+      "id": 40,
+      "name": "Tick-Tock",
+      "rarity": "COM",
+      "types": ["ZEIT"],
+      "role": "Caster",
+      "stats_l1": {"hp": 250, "atk": 15, "def": 15, "spd": 15, "fok": 30},
+      "stats_l15": {"hp": 390, "atk": 23, "def": 23, "spd": 23, "fok": 47},
+      "evolution": null,
+      "skill": {
+        "name": "Zeitsprung",
+        "cost": 3,
+        "power": 0,
+        "type": "ZEIT",
+        "target": "Single Ally",
+        "effect": "Target's next action goes first next round (ignores SPD)"
+      }
+    },
+    {
+      "id": 41,
+      "name": "Blattling",
+      "rarity": "COM",
+      "types": ["NATUR"],
+      "role": "Balanced",
+      "stats_l1": {"hp": 300, "atk": 20, "def": 20, "spd": 15, "fok": 15},
+      "stats_l15": {"hp": 468, "atk": 31, "def": 31, "spd": 23, "fok": 23},
+      "evolution": {"to": "Dornling", "method": "Natural"},
+      "skill": {
+        "name": "Blattsalve",
+        "cost": 3,
+        "power": 65,
+        "type": "NATUR",
+        "target": "Single Enemy",
+        "effect": "10% chance to Bleed"
+      }
+    },
+    {
+      "id": 42,
+      "name": "Stahlflügel",
+      "rarity": "RAR",
+      "types": ["HIMMEL", "GESTEIN"],
+      "role": "Attacker",
+      "stats_l1": {"hp": 300, "atk": 36, "def": 18, "spd": 18, "fok": 18},
+      "stats_l15": {"hp": 510, "atk": 61, "def": 31, "spd": 31, "fok": 31},
+      "evolution": null,
+      "skill": {
+        "name": "Stahlsturz",
+        "cost": 4,
+        "power": 80,
+        "type": "HIMMEL",
+        "target": "Single Enemy",
+        "effect": "+20% damage vs NATUR and SCHLEIM"
+      }
+    },
+    {
+      "id": 43,
+      "name": "Nachtwind",
+      "rarity": "RAR",
+      "types": ["DUNKEL", "HIMMEL"],
+      "role": "Speedster",
+      "stats_l1": {"hp": 300, "atk": 24, "def": 18, "spd": 30, "fok": 18},
+      "stats_l15": {"hp": 510, "atk": 41, "def": 31, "spd": 51, "fok": 31},
+      "evolution": {"from": "Nachtschleich"},
+      "skill": {
+        "name": "Finsterböe",
+        "cost": 4,
+        "power": 75,
+        "type": "DUNKEL",
+        "target": "Single Enemy",
+        "effect": "30% chance to Slow"
+      }
+    },
+    {
+      "id": 44,
+      "name": "Shuwatte",
+      "rarity": "MYTH",
+      "types": ["NATUR", "HIMMEL"],
+      "role": "Tank",
+      "stats_l1": {"hp": 640, "atk": 24, "def": 40, "spd": 16, "fok": 16},
+      "stats_l15": {"hp": 1222, "atk": 46, "def": 76, "spd": 31, "fok": 31},
+      "evolution": null,
+      "skill": {
+        "name": "Wolkenkokon",
+        "cost": 5,
+        "power": 0,
+        "type": "HIMMEL",
+        "target": "Team",
+        "effect": "-30% incoming damage for team for 1 round"
+      }
+    },
+    {
+      "id": 45,
+      "name": "Flora",
+      "rarity": "MYTH",
+      "types": ["NATUR"],
+      "role": "Support",
+      "stats_l1": {"hp": 480, "atk": 24, "def": 32, "spd": 24, "fok": 32},
+      "stats_l15": {"hp": 917, "atk": 46, "def": 61, "spd": 46, "fok": 61},
+      "evolution": null,
+      "skill": {
+        "name": "Seelenpfote",
+        "cost": 5,
+        "power": 0,
+        "type": "NATUR",
+        "target": "All Allies",
+        "effect": "Heals all 20% maxHP and removes 1 debuff from each"
+      }
+    },
+    {
+      "id": 46,
+      "name": "Aika",
+      "rarity": "MYTH",
+      "types": ["ZEIT"],
+      "role": "Caster",
+      "stats_l1": {"hp": 400, "atk": 24, "def": 24, "spd": 24, "fok": 48},
+      "stats_l15": {"hp": 764, "atk": 46, "def": 46, "spd": 46, "fok": 92},
+      "evolution": null,
+      "skill": {
+        "name": "Zeitklinge",
+        "cost": 6,
+        "power": 90,
+        "type": "ZEIT",
+        "target": "Single Enemy",
+        "effect": "Ignores 40% DEF; if kill → team gains +1 crystal next round"
+      }
+    }
+  ]
+}
