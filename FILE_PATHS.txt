@@ -1,0 +1,33 @@
+EGGO DATA MANAGEMENT SYSTEM - FILE PATHS
+=========================================
+
+CORE SYSTEM FILES (JavaScript)
+-------------------------------
+/home/user/EGGARIA_TEST/game/src/js/eggo-database.js
+/home/user/EGGARIA_TEST/game/src/js/player-collection.js
+/home/user/EGGARIA_TEST/game/src/js/eggo-manager.js
+
+UI FILES (HTML/CSS)
+-------------------
+/home/user/EGGARIA_TEST/game/src/css/collection.css
+/home/user/EGGARIA_TEST/collection.html
+
+TEST FILES
+----------
+/home/user/EGGARIA_TEST/test-eggo-system.html
+/home/user/EGGARIA_TEST/example-usage.html
+/home/user/EGGARIA_TEST/validate-system.js
+
+DOCUMENTATION
+-------------
+/home/user/EGGARIA_TEST/EGGO_SYSTEM_README.md
+/home/user/EGGARIA_TEST/TEST_OUTPUT.md
+/home/user/EGGARIA_TEST/EGGO_SYSTEM_SUMMARY.md
+/home/user/EGGARIA_TEST/QUICK_START.md
+/home/user/EGGARIA_TEST/FILES_OVERVIEW.txt
+/home/user/EGGARIA_TEST/FILE_PATHS.txt
+
+DATA (Already Existed)
+----------------------
+/home/user/EGGARIA_TEST/data/eggos_database.json
+

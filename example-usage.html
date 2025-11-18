@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eggo System - Example Usage</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a2e;
+            color: #f1f1f1;
+            padding: 30px;
+            line-height: 1.8;
+        }
+        .example {
+            background: #16213e;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #e94560;
+        }
+        h1 { color: #e94560; }
+        h2 { color: #f39c12; }
+        pre {
+            background: #0a0e1a;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        .success { color: #27ae60; }
+        .output { color: #3498db; }
+        code { color: #e94560; }
+    </style>
+</head>
+<body>
+    <h1>EGGO SYSTEM - EXAMPLE USAGE</h1>
+
+    <div class="example">
+        <h2>Example 1: Basic Setup (Test Scenario)</h2>
+        <p>Start with 3 Eggos: Pobbly Lv1, Glimmu Lv3, Randal Lv1</p>
+
+        <pre><code>// Initialize the manager
+await eggoManager.initialize();
+
+// Add test Eggos
+const pobblyId = eggoManager.addEggo('Pobbly', 1);
+const glimmuId = eggoManager.addEggo('Glimmu', 3);
+const randalId = eggoManager.addEggo('Randal', 1);
+
+console.log('Collection:', eggoManager.getInventory());
+</code></pre>
+
+        <button onclick="runExample1()">Run Example 1</button>
+        <div id="output1" class="output"></div>
+    </div>
+
+    <div class="example">
+        <h2>Example 2: Give 100 XP to Pobbly (Level Up Test)</h2>
+        <p>Pobbly needs 283 XP to reach Level 2, so 100 XP won't level it up yet</p>
+
+        <pre><code>// Give 100 XP to Pobbly
+const levelUps = eggoManager.giveXP(pobblyId, 100);
+
+if (levelUps.length > 0) {
+    console.log('LEVEL UP!', levelUps);
+} else {
+    const pobbly = eggoManager.collection.inventory.get(pobblyId);
+    console.log(`XP: ${pobbly.xp}/${pobbly.getXPToNextLevel()}`);
+}
+
+// Give remaining XP to trigger level up
+const remainingXP = 183;
+const levelUps2 = eggoManager.giveXP(pobblyId, remainingXP);
+console.log('After 183 more XP:', levelUps2);
+</code></pre>
+
+        <button onclick="runExample2()">Run Example 2</button>
+        <div id="output2" class="output"></div>
+    </div>
+
+    <div class="example">
+        <h2>Example 3: Battle System</h2>
+        <p>Fight a Level 5 enemy and distribute XP to team</p>
+
+        <pre><code>// Build team
+eggoManager.addToTeam(pobblyId);
+eggoManager.addToTeam(glimmuId);
+eggoManager.addToTeam(randalId);
+
+// Battle!
+const results = eggoManager.awardBattleXP(5);
+
+results.forEach(result => {
+    const species = result.eggo.getSpeciesData(eggoManager.database);
+    console.log(`${species.name}: +${result.xpGained} XP`);
+
+    if (result.levelUps.length > 0) {
+        console.log(`  LEVEL UP to ${result.levelUps[0].level}!`);
+    }
+});
+</code></pre>
+
+        <button onclick="runExample3()">Run Example 3</button>
+        <div id="output3" class="output"></div>
+    </div>
+
+    <div class="example">
+        <h2>Example 4: Token System</h2>
+        <p>Release Eggos and convert tokens to XP</p>
+
+        <pre><code>// Catch extra Eggos
+const extra1 = eggoManager.addEggo('Pobbly', 3);
+const extra2 = eggoManager.addEggo('Pobbly', 5);
+
+// Release for tokens
+const result1 = eggoManager.releaseEggo(extra1);
+const result2 = eggoManager.releaseEggo(extra2);
+
+console.log('Total Pobbly tokens:', result2.totalTokens);
+
+// Convert 5 tokens to XP (5 * 500 = 2500 XP)
+const conversionResult = eggoManager.convertTokensToXP(
+    1,          // Species ID (Pobbly)
+    5,          // Token amount
+    pobblyId    // Target Eggo
+);
+
+console.log('XP gained:', conversionResult.xpGained);
+console.log('Level ups:', conversionResult.levelUps);
+</code></pre>
+
+        <button onclick="runExample4()">Run Example 4</button>
+        <div id="output4" class="output"></div>
+    </div>
+
+    <div class="example">
+        <h2>Example 5: Stat Calculations</h2>
+        <p>Verify stat growth formulas</p>
+
+        <pre><code>// Compare stats at different levels
+const pobbly = eggoManager.database.getEggoById(1);
+
+for (let level = 1; level <= 5; level++) {
+    const stats = eggoManager.database.calculateStatsAtLevel(1, level);
+    console.log(`Level ${level}:`, stats);
+}
+
+// Verify growth formula
+// HP(2) = round(300 * (1 + 0.04 * (2-1))) = 312
+</code></pre>
+
+        <button onclick="runExample5()">Run Example 5</button>
+        <div id="output5" class="output"></div>
+    </div>
+
+    <script src="game/src/js/eggo-database.js"></script>
+    <script src="game/src/js/player-collection.js"></script>
+    <script src="game/src/js/eggo-manager.js"></script>
+
+    <script>
+        let pobblyId, glimmuId, randalId;
+
+        async function initSystem() {
+            if (!eggoManager.database) {
+                await eggoManager.initialize();
+                eggoManager.clearAll();
+            }
+        }
+
+        async function runExample1() {
+            await initSystem();
+            eggoManager.clearAll();
+
+            const output = document.getElementById('output1');
+
+            pobblyId = eggoManager.addEggo('Pobbly', 1);
+            glimmuId = eggoManager.addEggo('Glimmu', 3);
+            randalId = eggoManager.addEggo('Randal', 1);
+
+            const inventory = eggoManager.getInventory();
+
+            output.innerHTML = '<pre class="success">';
+            output.innerHTML += '✓ Added 3 Eggos to collection:\n\n';
+
+            inventory.forEach(eggo => {
+                const species = eggo.getSpeciesData(eggoManager.database);
+                output.innerHTML += `${species.name} (Level ${eggo.level})\n`;
+                output.innerHTML += `  Stats: HP=${eggo.currentStats.hp} ATK=${eggo.currentStats.atk} DEF=${eggo.currentStats.def}\n`;
+                output.innerHTML += `  XP: ${eggo.xp}/${eggo.getXPToNextLevel()}\n\n`;
+            });
+
+            output.innerHTML += '</pre>';
+        }
+
+        async function runExample2() {
+            await initSystem();
+
+            if (!pobblyId) {
+                await runExample1();
+            }
+
+            const output = document.getElementById('output2');
+            const pobbly = eggoManager.collection.inventory.get(pobblyId);
+
+            output.innerHTML = '<pre class="success">';
+            output.innerHTML += `Pobbly BEFORE XP:\n`;
+            output.innerHTML += `  Level: ${pobbly.level}\n`;
+            output.innerHTML += `  XP: ${pobbly.xp}/${pobbly.getXPToNextLevel()}\n`;
+            output.innerHTML += `  Stats: HP=${pobbly.currentStats.hp} ATK=${pobbly.currentStats.atk}\n\n`;
+
+            // Give 100 XP
+            let levelUps = eggoManager.giveXP(pobblyId, 100);
+
+            output.innerHTML += `Gave 100 XP...\n`;
+            output.innerHTML += `  Level: ${pobbly.level}\n`;
+            output.innerHTML += `  XP: ${pobbly.xp}/${pobbly.getXPToNextLevel()}\n`;
+            output.innerHTML += `  ${levelUps.length > 0 ? 'LEVELED UP!' : 'No level up yet'}\n\n`;
+
+            // Give enough to level up
+            const needed = pobbly.getXPToNextLevel() - pobbly.xp;
+            output.innerHTML += `Giving ${needed} more XP to trigger level up...\n`;
+
+            levelUps = eggoManager.giveXP(pobblyId, needed);
+
+            output.innerHTML += `\n✓ LEVEL UP!\n`;
+            output.innerHTML += `  Level: ${pobbly.level}\n`;
+            output.innerHTML += `  XP: ${pobbly.xp}/${pobbly.getXPToNextLevel()}\n`;
+            output.innerHTML += `  New Stats: HP=${pobbly.currentStats.hp} ATK=${pobbly.currentStats.atk} DEF=${pobbly.currentStats.def}\n`;
+
+            output.innerHTML += '</pre>';
+        }
+
+        async function runExample3() {
+            await initSystem();
+
+            if (!pobblyId) {
+                await runExample1();
+            }
+
+            const output = document.getElementById('output3');
+
+            // Build team
+            eggoManager.collection.team = []; // Clear team
+            eggoManager.addToTeam(pobblyId);
+            eggoManager.addToTeam(glimmuId);
+            eggoManager.addToTeam(randalId);
+
+            output.innerHTML = '<pre class="success">';
+            output.innerHTML += '✓ Team assembled (3/3)\n\n';
+            output.innerHTML += 'Fighting Level 5 enemy...\n';
+            output.innerHTML += 'XP per Eggo: 50 * 5 = 250 XP\n\n';
+
+            const results = eggoManager.awardBattleXP(5);
+
+            results.forEach(result => {
+                const species = result.eggo.getSpeciesData(eggoManager.database);
+                output.innerHTML += `${species.name}:\n`;
+                output.innerHTML += `  +${result.xpGained} XP\n`;
+                output.innerHTML += `  Level: ${result.eggo.level}\n`;
+                output.innerHTML += `  XP: ${result.eggo.xp}/${result.eggo.getXPToNextLevel()}\n`;
+
+                if (result.levelUps.length > 0) {
+                    result.levelUps.forEach(lu => {
+                        output.innerHTML += `  ✓ LEVEL UP to ${lu.level}!\n`;
+                    });
+                }
+
+                output.innerHTML += '\n';
+            });
+
+            output.innerHTML += '</pre>';
+        }
+
+        async function runExample4() {
+            await initSystem();
+
+            if (!pobblyId) {
+                await runExample1();
+            }
+
+            const output = document.getElementById('output4');
+
+            output.innerHTML = '<pre class="success">';
+
+            // Add extras
+            const extra1 = eggoManager.addEggo('Pobbly', 3);
+            const extra2 = eggoManager.addEggo('Pobbly', 5);
+
+            output.innerHTML += 'Caught 2 extra Pobbly for tokens\n\n';
+
+            // Release
+            const result1 = eggoManager.releaseEggo(extra1);
+            output.innerHTML += `Released Pobbly Lv3 → +${result1.tokensGained} tokens\n`;
+
+            const result2 = eggoManager.releaseEggo(extra2);
+            output.innerHTML += `Released Pobbly Lv5 → +${result2.tokensGained} tokens\n`;
+
+            output.innerHTML += `\nTotal Pobbly tokens: ${result2.totalTokens}\n\n`;
+
+            // Convert
+            const tokensToUse = Math.min(5, result2.totalTokens);
+            output.innerHTML += `Converting ${tokensToUse} tokens to XP (${tokensToUse * 500} XP)...\n\n`;
+
+            const conversion = eggoManager.convertTokensToXP(1, tokensToUse, pobblyId);
+
+            output.innerHTML += `✓ Gained ${conversion.xpGained} XP\n`;
+
+            if (conversion.levelUps.length > 0) {
+                conversion.levelUps.forEach(lu => {
+                    output.innerHTML += `✓ LEVEL UP to ${lu.level}!\n`;
+                });
+            }
+
+            output.innerHTML += `\nRemaining tokens: ${conversion.tokensRemaining}\n`;
+
+            output.innerHTML += '</pre>';
+        }
+
+        async function runExample5() {
+            await initSystem();
+
+            const output = document.getElementById('output5');
+
+            output.innerHTML = '<pre class="success">';
+            output.innerHTML += 'Pobbly stat progression (COM rarity, 0.04 growth):\n\n';
+
+            for (let level = 1; level <= 5; level++) {
+                const stats = eggoManager.database.calculateStatsAtLevel(1, level);
+                output.innerHTML += `Level ${level}:\n`;
+                output.innerHTML += `  HP=${stats.hp} ATK=${stats.atk} DEF=${stats.def} SPD=${stats.spd} FOK=${stats.fok}\n`;
+
+                // Show formula
+                if (level === 2) {
+                    output.innerHTML += `  (Formula: 300 * (1 + 0.04 * ${level-1}) = ${stats.hp})\n`;
+                }
+
+                output.innerHTML += '\n';
+            }
+
+            output.innerHTML += '\n✓ All calculations follow formula:\n';
+            output.innerHTML += 'Stat(Level) = round(Stat(1) * (1 + growth * (Level - 1)))\n';
+
+            output.innerHTML += '</pre>';
+        }
+
+        // Auto-run first example
+        window.addEventListener('load', () => {
+            runExample1();
+        });
+    </script>
+</body>
+</html>

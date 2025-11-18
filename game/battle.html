@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EGGARIA - Battle System Test</title>
+    <link rel="stylesheet" href="src/css/battle.css">
+</head>
+<body>
+    <div class="container">
+        <h1>EGGARIA - BATTLE SYSTEM</h1>
+
+        <!-- Crystal & Round Display -->
+        <div class="crystal-display">
+            <div class="crystal-row">
+                <div class="crystal-info player">
+                    <h3>Player Crystals</h3>
+                    <div class="crystal-count" id="player-crystals">4</div>
+                </div>
+                <div class="round-info">
+                    <div>Round <span id="round-number">0</span></div>
+                </div>
+                <div class="crystal-info enemy">
+                    <h3>Enemy Crystals</h3>
+                    <div class="crystal-count" id="enemy-crystals">4</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Battle Arena -->
+        <div class="battle-arena">
+            <!-- Player Team -->
+            <div class="team-section player">
+                <h2>Your Team</h2>
+                <div class="eggo-list" id="player-team">
+                    <!-- Eggo cards will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <!-- Enemy Team -->
+            <div class="team-section enemy">
+                <h2>Enemy Team</h2>
+                <div class="eggo-list" id="enemy-team">
+                    <!-- Eggo cards will be dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Battle Log -->
+        <div class="battle-log-container">
+            <h3>Battle Log</h3>
+            <div class="battle-log" id="battle-log">
+                <div class="log-entry info">Welcome to EGGARIA Battle System!</div>
+                <div class="log-entry info">Press "Start Battle" to begin...</div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn success" id="start-btn">Start Battle</button>
+            <button class="btn danger" id="reset-btn" style="margin-left: 20px;">Reset Battle</button>
+        </div>
+    </div>
+
+    <!-- Victory/Defeat Overlay -->
+    <div class="result-overlay" id="result-overlay">
+        <div class="result-content" id="result-content">
+            <h2 id="result-title">VICTORY!</h2>
+            <p id="result-message">You have defeated all enemy Eggos!</p>
+            <button class="btn" onclick="resetBattle()">Battle Again</button>
+        </div>
+    </div>
+
+    <!-- Battle Engine -->
+    <script src="src/js/battle.js"></script>
+
+    <!-- Battle UI Controller -->
+    <script>
+        let battleManager = null;
+
+        // UI Update function
+        function updateUI(state) {
+            // Update crystals
+            document.getElementById('player-crystals').textContent = state.playerCrystals;
+            document.getElementById('enemy-crystals').textContent = state.enemyCrystals;
+            document.getElementById('round-number').textContent = state.round;
+
+            // Update player team
+            updateTeam('player-team', state.playerTeam);
+            updateTeam('enemy-team', state.enemyTeam);
+        }
+
+        function updateTeam(elementId, team) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+
+            team.forEach(eggo => {
+                const card = createEggoCard(eggo);
+                container.appendChild(card);
+            });
+        }
+
+        function createEggoCard(eggo) {
+            const card = document.createElement('div');
+            card.className = `eggo-card ${!eggo.isAlive ? 'dead' : ''}`;
+
+            const hpPercent = (eggo.currentHP / eggo.maxHP) * 100;
+
+            card.innerHTML = `
+                <div class="name">
+                    <span>${eggo.name}</span>
+                    <span class="type-badge">${Array.isArray(eggo.type) ? eggo.type[0] : eggo.type}</span>
+                </div>
+                <div class="hp-bar-container">
+                    <div class="hp-text">${eggo.currentHP} / ${eggo.maxHP}</div>
+                    <div class="hp-bar" style="width: ${hpPercent}%"></div>
+                </div>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-label">ATK</div>
+                        <div class="stat-value">${eggo.getEffectiveATK()}</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">DEF</div>
+                        <div class="stat-value">${eggo.getEffectiveDEF()}</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">SPD</div>
+                        <div class="stat-value">${eggo.getEffectiveSPD()}</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">FOKUS</div>
+                        <div class="stat-value">${eggo.getEffectiveFOKUS()}</div>
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Battle Log function
+        function addLogEntry(message, type = 'normal') {
+            const log = document.getElementById('battle-log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = message;
+            log.appendChild(entry);
+
+            // Auto-scroll to bottom
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // Initialize battle
+        function initBattle() {
+            // Create teams
+            const playerTeam = [
+                EggoFactory.createPobbly()
+            ];
+
+            const enemyTeam = [
+                EggoFactory.createRandal()
+            ];
+
+            // Create battle manager
+            battleManager = new BattleManager(
+                playerTeam,
+                enemyTeam,
+                addLogEntry,
+                updateUI
+            );
+
+            // Initial UI update
+            updateUI({
+                playerTeam: battleManager.playerTeam,
+                enemyTeam: battleManager.enemyTeam,
+                playerCrystals: battleManager.playerCrystals,
+                enemyCrystals: battleManager.enemyCrystals,
+                round: 0
+            });
+        }
+
+        // Start battle
+        async function startBattle() {
+            if (!battleManager) {
+                initBattle();
+            }
+
+            const startBtn = document.getElementById('start-btn');
+            startBtn.disabled = true;
+
+            await battleManager.startBattle();
+
+            // Show result overlay
+            showResult(battleManager.winner);
+
+            startBtn.disabled = false;
+        }
+
+        // Show victory/defeat overlay
+        function showResult(winner) {
+            const overlay = document.getElementById('result-overlay');
+            const content = document.getElementById('result-content');
+            const title = document.getElementById('result-title');
+            const message = document.getElementById('result-message');
+
+            if (winner === 'PLAYER') {
+                content.className = 'result-content victory';
+                title.textContent = 'VICTORY!';
+                message.textContent = 'You have defeated all enemy Eggos!';
+            } else {
+                content.className = 'result-content defeat';
+                title.textContent = 'DEFEAT!';
+                message.textContent = 'All your Eggos have fainted...';
+            }
+
+            overlay.classList.add('show');
+        }
+
+        // Reset battle
+        function resetBattle() {
+            // Hide overlay
+            document.getElementById('result-overlay').classList.remove('show');
+
+            // Clear log
+            const log = document.getElementById('battle-log');
+            log.innerHTML = `
+                <div class="log-entry info">Battle reset!</div>
+                <div class="log-entry info">Press "Start Battle" to begin...</div>
+            `;
+
+            // Reset battle manager
+            battleManager = null;
+            initBattle();
+        }
+
+        // Event listeners
+        document.getElementById('start-btn').addEventListener('click', startBattle);
+        document.getElementById('reset-btn').addEventListener('click', resetBattle);
+
+        // Initialize on page load
+        window.addEventListener('load', initBattle);
+    </script>
+</body>
+</html>

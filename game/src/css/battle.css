@@ -1,0 +1,421 @@
+/**
+ * EGGARIA - Battle System UI
+ * Version 1.0
+ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: #fff;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+h1 {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+/* ===== BATTLE ARENA ===== */
+.battle-arena {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 30px;
+}
+
+.team-section {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.team-section h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+    text-transform: uppercase;
+}
+
+.team-section.player h2 {
+    color: #4CAF50;
+}
+
+.team-section.enemy h2 {
+    color: #f44336;
+}
+
+/* ===== EGGO CARDS ===== */
+.eggo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.eggo-card {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    padding: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+}
+
+.eggo-card.dead {
+    opacity: 0.4;
+    border-color: rgba(255, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.eggo-card .name {
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.eggo-card .type-badge {
+    font-size: 0.8rem;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.2);
+    text-transform: uppercase;
+    font-weight: normal;
+}
+
+.eggo-card .hp-bar-container {
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 10px;
+    height: 25px;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.eggo-card .hp-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #4CAF50, #81C784);
+    transition: width 0.5s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.eggo-card .hp-text {
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    line-height: 25px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+    z-index: 1;
+}
+
+.eggo-card .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    font-size: 0.85rem;
+    margin-top: 10px;
+}
+
+.eggo-card .stat {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 5px;
+    border-radius: 5px;
+}
+
+.eggo-card .stat-label {
+    font-size: 0.7rem;
+    color: #ccc;
+}
+
+.eggo-card .stat-value {
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+/* ===== CRYSTAL DISPLAY ===== */
+.crystal-display {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.crystal-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 20px;
+    align-items: center;
+}
+
+.crystal-info {
+    text-align: center;
+}
+
+.crystal-info h3 {
+    font-size: 1rem;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.crystal-info .crystal-count {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #64B5F6;
+    text-shadow: 0 0 10px rgba(100, 181, 246, 0.5);
+}
+
+.crystal-info.player .crystal-count {
+    color: #4CAF50;
+    text-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+}
+
+.crystal-info.enemy .crystal-count {
+    color: #f44336;
+    text-shadow: 0 0 10px rgba(244, 67, 54, 0.5);
+}
+
+.round-info {
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+/* ===== BATTLE LOG ===== */
+.battle-log-container {
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.battle-log-container h3 {
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+    text-transform: uppercase;
+}
+
+.battle-log {
+    height: 250px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    padding: 15px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.battle-log::-webkit-scrollbar {
+    width: 8px;
+}
+
+.battle-log::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+.battle-log::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+}
+
+.battle-log .log-entry {
+    margin-bottom: 8px;
+    padding: 5px;
+    border-radius: 4px;
+}
+
+.battle-log .log-entry.round {
+    color: #FFD700;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.battle-log .log-entry.skill {
+    color: #64B5F6;
+    font-weight: bold;
+}
+
+.battle-log .log-entry.damage {
+    color: #FF9800;
+}
+
+.battle-log .log-entry.crit {
+    color: #FF5252;
+    font-weight: bold;
+    animation: pulse 0.5s ease;
+}
+
+.battle-log .log-entry.heal {
+    color: #4CAF50;
+}
+
+.battle-log .log-entry.status {
+    color: #AB47BC;
+}
+
+.battle-log .log-entry.death {
+    color: #f44336;
+    font-weight: bold;
+}
+
+.battle-log .log-entry.victory {
+    color: #4CAF50;
+    font-weight: bold;
+    font-size: 1.3rem;
+    text-align: center;
+}
+
+.battle-log .log-entry.defeat {
+    color: #f44336;
+    font-weight: bold;
+    font-size: 1.3rem;
+    text-align: center;
+}
+
+.battle-log .log-entry.info {
+    color: #9E9E9E;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* ===== CONTROLS ===== */
+.controls {
+    text-align: center;
+}
+
+.btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    text-transform: uppercase;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn:disabled {
+    background: #666;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.btn.success {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+}
+
+.btn.danger {
+    background: linear-gradient(135deg, #f44336 0%, #da190b 100%);
+}
+
+/* ===== VICTORY/DEFEAT OVERLAY ===== */
+.result-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.result-overlay.show {
+    display: flex;
+}
+
+.result-content {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 50px;
+    text-align: center;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+}
+
+.result-content h2 {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+}
+
+.result-content.victory h2 {
+    color: #4CAF50;
+    text-shadow: 0 0 20px rgba(76, 175, 80, 0.8);
+}
+
+.result-content.defeat h2 {
+    color: #f44336;
+    text-shadow: 0 0 20px rgba(244, 67, 54, 0.8);
+}
+
+.result-content p {
+    font-size: 1.3rem;
+    margin-bottom: 30px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .battle-arena {
+        grid-template-columns: 1fr;
+    }
+
+    .crystal-row {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    h1 {
+        font-size: 1.8rem;
+    }
+
+    .eggo-card .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

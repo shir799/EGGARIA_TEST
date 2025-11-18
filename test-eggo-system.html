@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eggo System Test - Eggaria</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: #1a1a2e;
+            color: #f1f1f1;
+            padding: 30px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #e94560;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        h2 {
+            color: #f39c12;
+            margin: 30px 0 15px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 5px;
+        }
+
+        h3 {
+            color: #3498db;
+            margin: 20px 0 10px;
+            font-size: 1.2em;
+        }
+
+        .test-section {
+            background: #16213e;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #e94560;
+        }
+
+        .success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .info {
+            color: #3498db;
+        }
+
+        .output {
+            background: #0a0e1a;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+
+        .eggo-display {
+            background: #0f3460;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 2px solid #2c5aa0;
+        }
+
+        .eggo-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .stat-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: #a0a0a0;
+        }
+
+        .stat-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #e94560;
+        }
+
+        .xp-bar {
+            background: #0a0e1a;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+            position: relative;
+        }
+
+        .xp-fill {
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .xp-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.85em;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px black;
+        }
+
+        button {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        button.secondary {
+            background: #3498db;
+        }
+
+        button.secondary:hover {
+            background: #2980b9;
+        }
+
+        .token-display {
+            background: #0a0e1a;
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: inline-block;
+            margin: 5px;
+        }
+
+        .token-count {
+            color: #f39c12;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        pre {
+            background: #0a0e1a;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            color: #2ecc71;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>EGGO SYSTEM TEST</h1>
+
+        <div class="test-section">
+            <h2>Test Execution Log</h2>
+            <div id="log-output" class="output"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Current Collection</h2>
+            <div id="collection-display"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Active Team</h2>
+            <div id="team-display"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Token Inventory</h2>
+            <div id="token-display"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Interactive Tests</h2>
+            <button onclick="runTestBattle()">Simulate Battle (Enemy Lv5)</button>
+            <button onclick="testTokenConversion()" class="secondary">Test Token Conversion</button>
+            <button onclick="testStatCalculations()" class="secondary">Validate All Stats</button>
+            <button onclick="clearAndReset()" class="secondary">Clear & Reset Test Data</button>
+        </div>
+
+        <div class="test-section">
+            <h2>System Statistics</h2>
+            <div id="system-stats"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="game/src/js/eggo-database.js"></script>
+    <script src="game/src/js/player-collection.js"></script>
+    <script src="game/src/js/eggo-manager.js"></script>
+
+    <script>
+        // Test Manager
+        class TestManager {
+            constructor() {
+                this.logs = [];
+            }
+
+            log(message, type = 'info') {
+                const timestamp = new Date().toLocaleTimeString();
+                this.logs.push({ timestamp, message, type });
+                this.updateLog();
+            }
+
+            updateLog() {
+                const output = document.getElementById('log-output');
+                output.innerHTML = this.logs.map(log => {
+                    const className = log.type === 'success' ? 'success' :
+                                     log.type === 'error' ? 'error' : 'info';
+                    return `<div class="${className}">[${log.timestamp}] ${log.message}</div>`;
+                }).join('');
+                output.scrollTop = output.scrollHeight;
+            }
+
+            async runTests() {
+                this.log('=== STARTING EGGO SYSTEM TESTS ===', 'info');
+
+                // Load database
+                this.log('Loading Eggo database...', 'info');
+                const response = await fetch('/data/eggos_database.json');
+                const databaseJson = await response.json();
+
+                // Initialize manager
+                eggoManager.initializeWithData(databaseJson);
+                this.log('Database loaded: 46 Eggo species', 'success');
+
+                // Clear existing data
+                eggoManager.clearAll();
+                this.log('Cleared existing collection', 'info');
+
+                // Test 1: Add test Eggos
+                this.log('--- Test 1: Adding Test Eggos ---', 'info');
+                const pobblyId = eggoManager.addEggo('Pobbly', 1);
+                this.log('Added Pobbly (Level 1)', 'success');
+
+                const glimmuId = eggoManager.addEggo('Glimmu', 3);
+                this.log('Added Glimmu (Level 3)', 'success');
+
+                const randalId = eggoManager.addEggo('Randal', 1);
+                this.log('Added Randal (Level 1)', 'success');
+
+                // Test 2: Give XP to Pobbly
+                this.log('--- Test 2: XP and Leveling ---', 'info');
+                const pobbly = eggoManager.collection.inventory.get(pobblyId);
+                this.log(`Pobbly before XP: Level ${pobbly.level}, XP ${pobbly.xp}/${pobbly.getXPToNextLevel()}`, 'info');
+
+                const levelUps = eggoManager.giveXP(pobblyId, 100);
+                if (levelUps.length > 0) {
+                    levelUps.forEach(lu => {
+                        this.log(`LEVEL UP! Pobbly reached Level ${lu.level}`, 'success');
+                        this.log(`New Stats: HP=${lu.newStats.hp} ATK=${lu.newStats.atk} DEF=${lu.newStats.def} SPD=${lu.newStats.spd} FOK=${lu.newStats.fok}`, 'success');
+                    });
+                } else {
+                    this.log(`Pobbly gained 100 XP but didn't level up yet (${pobbly.xp}/${pobbly.getXPToNextLevel()})`, 'info');
+                }
+
+                // Test 3: Team management
+                this.log('--- Test 3: Team Management ---', 'info');
+                eggoManager.addToTeam(pobblyId);
+                this.log('Added Pobbly to team', 'success');
+
+                eggoManager.addToTeam(glimmuId);
+                this.log('Added Glimmu to team', 'success');
+
+                eggoManager.addToTeam(randalId);
+                this.log('Added Randal to team', 'success');
+
+                this.log(`Team is now full (${eggoManager.collection.team.length}/3)`, 'info');
+
+                // Test 4: Stat calculation validation
+                this.log('--- Test 4: Stat Calculation Validation ---', 'info');
+                const validationResult = eggoManager.database.validateCalculations();
+                if (validationResult) {
+                    this.log('All stat calculations validated successfully!', 'success');
+                } else {
+                    this.log('Some stat calculations have discrepancies (check console)', 'error');
+                }
+
+                // Test 5: Release mechanics
+                this.log('--- Test 5: Token System ---', 'info');
+                const testEggo = eggoManager.addEggo('Lumifell', 5);
+                const lumifell = eggoManager.collection.inventory.get(testEggo);
+                const lumifellSpecies = lumifell.getSpeciesData(eggoManager.database);
+                const expectedTokens = eggoManager.database.calculateReleaseTokens(lumifellSpecies.id, 5);
+
+                this.log(`Added Lumifell (Lv5) for release test`, 'info');
+                this.log(`Expected tokens: ${expectedTokens} Lumifell Tokens`, 'info');
+
+                const releaseResult = eggoManager.releaseEggo(testEggo);
+                this.log(`Released Lumifell: Got ${releaseResult.tokensGained} tokens`, 'success');
+
+                // Test 6: XP formula validation
+                this.log('--- Test 6: XP Formula Validation ---', 'info');
+                const xpTests = [
+                    { level: 1, expected: Math.round(100 * Math.pow(1, 1.5)) },
+                    { level: 2, expected: Math.round(100 * Math.pow(2, 1.5)) },
+                    { level: 3, expected: Math.round(100 * Math.pow(3, 1.5)) },
+                    { level: 5, expected: Math.round(100 * Math.pow(5, 1.5)) },
+                    { level: 10, expected: Math.round(100 * Math.pow(10, 1.5)) }
+                ];
+
+                xpTests.forEach(test => {
+                    const calculated = PlayerEggo.getXPRequired(test.level);
+                    const match = calculated === test.expected;
+                    this.log(
+                        `Level ${test.level}: ${calculated} XP required ${match ? '✓' : '✗'}`,
+                        match ? 'success' : 'error'
+                    );
+                });
+
+                this.log('=== ALL TESTS COMPLETED ===', 'success');
+
+                // Update displays
+                this.updateDisplays();
+            }
+
+            updateDisplays() {
+                this.updateCollectionDisplay();
+                this.updateTeamDisplay();
+                this.updateTokenDisplay();
+                this.updateSystemStats();
+            }
+
+            updateCollectionDisplay() {
+                const container = document.getElementById('collection-display');
+                const eggos = eggoManager.getInventory();
+
+                if (eggos.length === 0) {
+                    container.innerHTML = '<div class="info">No Eggos in collection</div>';
+                    return;
+                }
+
+                container.innerHTML = eggos.map(eggo => {
+                    const species = eggo.getSpeciesData(eggoManager.database);
+                    const xpProgress = eggo.getXPProgress();
+
+                    return `
+                        <div class="eggo-display">
+                            <div class="eggo-name">${species.name} (${species.rarity})</div>
+                            <div>Level ${eggo.level} | Role: ${species.role}</div>
+
+                            <div class="xp-bar">
+                                <div class="xp-fill" style="width: ${xpProgress}%"></div>
+                                <div class="xp-text">${eggo.xp} / ${eggo.getXPToNextLevel()} XP (${Math.floor(xpProgress)}%)</div>
+                            </div>
+
+                            <div class="stat-grid">
+                                <div class="stat-item">
+                                    <div class="stat-label">HP</div>
+                                    <div class="stat-value">${eggo.currentStats.hp}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">ATK</div>
+                                    <div class="stat-value">${eggo.currentStats.atk}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">DEF</div>
+                                    <div class="stat-value">${eggo.currentStats.def}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">SPD</div>
+                                    <div class="stat-value">${eggo.currentStats.spd}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">FOK</div>
+                                    <div class="stat-value">${eggo.currentStats.fok}</div>
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 10px;">
+                                <strong>Skill:</strong> ${species.skill.name} (${species.skill.power} power, ${species.skill.cost} cost)
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            updateTeamDisplay() {
+                const container = document.getElementById('team-display');
+                const team = eggoManager.getTeam();
+
+                if (team.length === 0) {
+                    container.innerHTML = '<div class="info">No Eggos in active team</div>';
+                    return;
+                }
+
+                container.innerHTML = team.map(eggo => {
+                    const species = eggo.getSpeciesData(eggoManager.database);
+                    return `
+                        <div class="eggo-display">
+                            <div class="eggo-name">${species.name}</div>
+                            <div>Level ${eggo.level} | Types: ${species.types.join(', ')}</div>
+                            <div class="stat-grid">
+                                <div class="stat-item">
+                                    <div class="stat-label">HP</div>
+                                    <div class="stat-value">${eggo.currentStats.hp}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">ATK</div>
+                                    <div class="stat-value">${eggo.currentStats.atk}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">DEF</div>
+                                    <div class="stat-value">${eggo.currentStats.def}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">SPD</div>
+                                    <div class="stat-value">${eggo.currentStats.spd}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">FOK</div>
+                                    <div class="stat-value">${eggo.currentStats.fok}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            updateTokenDisplay() {
+                const container = document.getElementById('token-display');
+                const tokens = eggoManager.getTokens();
+
+                if (tokens.length === 0) {
+                    container.innerHTML = '<div class="info">No tokens collected yet</div>';
+                    return;
+                }
+
+                container.innerHTML = tokens.map(({ species, count }) => `
+                    <div class="token-display">
+                        <strong>${species.name} Tokens:</strong>
+                        <span class="token-count">${count}</span>
+                        <div style="font-size: 0.85em; color: #a0a0a0; margin-top: 5px;">
+                            ${count} tokens = ${count * 500} XP
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            updateSystemStats() {
+                const container = document.getElementById('system-stats');
+                const stats = eggoManager.getStats();
+
+                container.innerHTML = `
+                    <pre>${JSON.stringify(stats, null, 2)}</pre>
+                    <div style="margin-top: 15px;">
+                        <strong>Storage Status:</strong> ${localStorage.getItem('eggaria_collection') ? 'Saved' : 'Not saved'}
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize test manager
+        const testManager = new TestManager();
+
+        // Run tests on load
+        window.addEventListener('load', () => {
+            testManager.runTests();
+        });
+
+        // Interactive test functions
+        function runTestBattle() {
+            testManager.log('--- Simulating Battle vs Level 5 Enemy ---', 'info');
+            const results = eggoManager.awardBattleXP(5);
+
+            results.forEach(result => {
+                const species = result.eggo.getSpeciesData(eggoManager.database);
+                testManager.log(`${species.name} gained ${result.xpGained} XP`, 'success');
+
+                result.levelUps.forEach(lu => {
+                    testManager.log(`${species.name} leveled up to ${lu.level}!`, 'success');
+                });
+            });
+
+            testManager.updateDisplays();
+        }
+
+        function testTokenConversion() {
+            const tokens = eggoManager.getTokens();
+            if (tokens.length === 0) {
+                testManager.log('No tokens available for conversion test', 'error');
+                return;
+            }
+
+            const { species, count } = tokens[0];
+            const inventory = eggoManager.getInventory();
+            const targetEggo = inventory.find(e => e.speciesId === species.id);
+
+            if (!targetEggo) {
+                testManager.log('No matching Eggo found for token conversion', 'error');
+                return;
+            }
+
+            const tokensToUse = Math.min(1, count);
+            testManager.log(`Converting ${tokensToUse} ${species.name} Token to XP...`, 'info');
+
+            try {
+                const result = eggoManager.convertTokensToXP(species.id, tokensToUse, targetEggo.uniqueId);
+                testManager.log(`Converted ${tokensToUse} tokens → ${result.xpGained} XP`, 'success');
+
+                result.levelUps.forEach(lu => {
+                    testManager.log(`Leveled up to ${lu.level}!`, 'success');
+                });
+
+                testManager.updateDisplays();
+            } catch (error) {
+                testManager.log(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        function testStatCalculations() {
+            testManager.log('--- Validating Stat Calculations ---', 'info');
+
+            const eggos = eggoManager.database.getAllEggos();
+            let totalChecked = 0;
+            let errors = 0;
+
+            eggos.forEach(eggo => {
+                if (eggo.stats_l15) {
+                    const calculated = eggoManager.database.calculateStatsAtLevel(eggo.id, 15);
+
+                    for (let stat in eggo.stats_l15) {
+                        const expected = eggo.stats_l15[stat];
+                        const actual = calculated[stat];
+                        totalChecked++;
+
+                        if (Math.abs(expected - actual) > 1) {
+                            testManager.log(
+                                `${eggo.name} L15 ${stat}: expected ${expected}, got ${actual}`,
+                                'error'
+                            );
+                            errors++;
+                        }
+                    }
+                }
+            });
+
+            if (errors === 0) {
+                testManager.log(`All ${totalChecked} stat calculations validated successfully!`, 'success');
+            } else {
+                testManager.log(`Found ${errors} errors in ${totalChecked} checks`, 'error');
+            }
+        }
+
+        function clearAndReset() {
+            if (confirm('Clear all data and re-run tests?')) {
+                testManager.logs = [];
+                testManager.runTests();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,581 @@
+================================================================================
+EGGARIA - EXAMPLE BATTLE LOG
+3v3 Battle: Starter Team vs Triple Randal
+================================================================================
+
+TEAMS:
+------
+PLAYER TEAM:
+  1. Pobbly (SCHLEIM) - HP: 300, ATK: 20, DEF: 20, SPD: 15, FOKUS: 15
+     Skill: Schalenstoß (Cost: 3, Power: 65)
+
+  2. Glimmu (ELEKTRO) - HP: 250, ATK: 20, DEF: 15, SPD: 25, FOKUS: 15
+     Skill: Funkenzwick (Cost: 3, Power: 60)
+
+  3. Lumifell (NATUR) - HP: 300, ATK: 15, DEF: 20, SPD: 15, FOKUS: 20
+     Skill: Sanftes Leuchten (Cost: 3, Heal: 25% maxHP)
+
+ENEMY TEAM:
+  1. Randal (GESTEIN) - HP: 400, ATK: 15, DEF: 25, SPD: 10, FOKUS: 10
+     Skill: Schale hoch! (Cost: 3, Power: 55, DEF buff 30%)
+
+  2. Randal (GESTEIN) - HP: 400, ATK: 15, DEF: 25, SPD: 10, FOKUS: 10
+  3. Randal (GESTEIN) - HP: 400, ATK: 15, DEF: 25, SPD: 10, FOKUS: 10
+
+Starting Crystals: Player 4 | Enemy 4
+
+================================================================================
+
+===== BATTLE START! =====
+
+===== ROUND 1 =====
+Crystals refilled! Player: 8 | Enemy: 8
+
+Turn Order: Glimmu (SPD 25) → Pobbly (SPD 15) → Lumifell (SPD 15)
+            → Randal (SPD 10) → Randal (SPD 10) → Randal (SPD 10)
+
+---
+[TURN 1] Glimmu
+Glimmu uses Funkenzwick!
+Randal takes 63 damage! Super effective!
+Randal is slowed! (SPD -30% for 1 round)
+Player Crystals: 8 - 3 = 5
+
+  Randal HP: 400 → 337
+
+---
+[TURN 2] Pobbly
+Pobbly uses Schalenstoß!
+Randal takes 52 damage!
+Player Crystals: 5 - 3 = 2
+
+  Randal HP: 337 → 285
+
+---
+[TURN 3] Lumifell
+Lumifell uses Basic Attack!
+(Not enough crystals for Sanftes Leuchten)
+Randal takes 24 damage!
+Player Crystals: 2
+
+  Randal HP: 285 → 261
+
+---
+[TURN 4] Randal
+Randal uses Schale hoch!!
+Glimmu takes 42 damage! Not very effective...
+Randal's DEF increased! (+30% for 2 rounds)
+Enemy Crystals: 8 - 3 = 5
+
+  Glimmu HP: 250 → 208
+
+---
+[TURN 5] Randal
+Randal uses Schale hoch!!
+Pobbly takes 38 damage!
+Enemy Crystals: 5 - 3 = 2
+
+  Pobbly HP: 300 → 262
+
+---
+[TURN 6] Randal (SLOWED)
+Randal uses Basic Attack!
+(Not enough crystals)
+Lumifell takes 22 damage!
+Enemy Crystals: 2
+
+  Lumifell HP: 300 → 278
+
+End of Round 1:
+  Player Team: Pobbly (262/300), Glimmu (208/250), Lumifell (278/300)
+  Enemy Team: Randal (261/400), Randal (400/400), Randal (400/400)
+
+================================================================================
+
+===== ROUND 2 =====
+Crystals refilled! Player: 6 | Enemy: 6
+
+Turn Order: Glimmu (SPD 25) → Pobbly (SPD 15) → Lumifell (SPD 15)
+            → Randal (SPD 10) → Randal (SPD 10) → Randal (SPD 7, slowed)
+
+---
+[TURN 1] Glimmu
+Glimmu uses Funkenzwick!
+Randal takes 71 damage! CRITICAL HIT! Super effective!
+Player Crystals: 6 - 3 = 3
+
+  Randal HP: 261 → 190
+
+---
+[TURN 2] Pobbly
+Pobbly uses Schalenstoß!
+Randal takes 48 damage!
+Randal's DEF decreased! (-20% for 2 rounds)
+Player Crystals: 3 - 3 = 0
+
+  Randal HP: 190 → 142
+
+---
+[TURN 3] Lumifell
+Lumifell uses Basic Attack!
+(Not enough crystals)
+Randal takes 26 damage!
+Player Crystals: 0
+
+  Randal HP: 142 → 116
+
+---
+[TURN 4] Randal (DEF buffed)
+Randal uses Schale hoch!!
+Glimmu takes 38 damage! Not very effective...
+Enemy Crystals: 6 - 3 = 3
+
+  Glimmu HP: 208 → 170
+
+---
+[TURN 5] Randal
+Randal uses Schale hoch!!
+Pobbly takes 41 damage!
+Enemy Crystals: 3 - 3 = 0
+
+  Pobbly HP: 262 → 221
+
+---
+[TURN 6] Randal (DEF debuffed, Slow expired)
+Randal uses Basic Attack!
+(Not enough crystals)
+Lumifell takes 18 damage!
+Enemy Crystals: 0
+
+  Lumifell HP: 278 → 260
+
+End of Round 2:
+  Player Team: Pobbly (221/300), Glimmu (170/250), Lumifell (260/300)
+  Enemy Team: Randal (116/400), Randal (400/400), Randal (400/400)
+
+================================================================================
+
+===== ROUND 3 =====
+Crystals refilled! Player: 4 | Enemy: 4
+
+---
+[TURN 1] Glimmu
+Glimmu uses Funkenzwick!
+Randal takes 58 damage! Super effective!
+Player Crystals: 4 - 3 = 1
+
+  Randal HP: 116 → 58
+
+---
+[TURN 2] Pobbly
+Pobbly uses Basic Attack!
+(Not enough crystals)
+Randal takes 44 damage!
+Player Crystals: 1
+
+  Randal HP: 58 → 14
+
+---
+[TURN 3] Lumifell
+Lumifell uses Basic Attack!
+(Not enough crystals)
+Randal takes 28 damage!
+Player Crystals: 1
+
+  Randal HP: 14 → 0
+  Randal fainted!
+
+---
+[TURN 4] Randal
+Randal uses Schale hoch!!
+Glimmu takes 46 damage! Not very effective...
+Enemy Crystals: 4 - 3 = 1
+
+  Glimmu HP: 170 → 124
+
+---
+[TURN 5] Randal
+Randal uses Basic Attack!
+(Not enough crystals)
+Pobbly takes 26 damage!
+Enemy Crystals: 1
+
+  Pobbly HP: 221 → 195
+
+End of Round 3:
+  Player Team: Pobbly (195/300), Glimmu (124/250), Lumifell (260/300)
+  Enemy Team: Randal (FAINTED), Randal (400/400), Randal (400/400)
+
+================================================================================
+
+===== ROUND 4 =====
+Crystals refilled! Player: 5 | Enemy: 5
+
+---
+[TURN 1] Glimmu
+Glimmu uses Funkenzwick!
+Randal takes 66 damage! Super effective!
+Randal is slowed!
+Player Crystals: 5 - 3 = 2
+
+  Randal HP: 400 → 334
+
+---
+[TURN 2] Pobbly
+Pobbly uses Basic Attack!
+(Not enough crystals)
+Randal takes 38 damage!
+Player Crystals: 2
+
+  Randal HP: 334 → 296
+
+---
+[TURN 3] Lumifell
+Lumifell uses Basic Attack!
+(Not enough crystals)
+Randal takes 31 damage!
+Player Crystals: 2
+
+  Randal HP: 296 → 265
+
+---
+[TURN 4] Randal
+Randal uses Schale hoch!!
+Glimmu takes 44 damage! Not very effective...
+Randal's DEF increased!
+Enemy Crystals: 5 - 3 = 2
+
+  Glimmu HP: 124 → 80
+
+---
+[TURN 5] Randal (SLOWED)
+Randal uses Basic Attack!
+(Not enough crystals)
+Pobbly takes 29 damage!
+Enemy Crystals: 2
+
+  Pobbly HP: 195 → 166
+
+End of Round 4:
+  Player Team: Pobbly (166/300), Glimmu (80/250), Lumifell (260/300)
+  Enemy Team: Randal (FAINTED), Randal (265/400), Randal (400/400)
+
+================================================================================
+
+===== ROUND 5 =====
+Crystals refilled! Player: 6 | Enemy: 6
+
+---
+[TURN 1] Glimmu
+Glimmu uses Funkenzwick!
+Randal takes 61 damage! Super effective!
+Player Crystals: 6 - 3 = 3
+
+  Randal HP: 265 → 204
+
+---
+[TURN 2] Pobbly
+Pobbly uses Schalenstoß!
+Randal takes 54 damage!
+Player Crystals: 3 - 3 = 0
+
+  Randal HP: 204 → 150
+
+---
+[TURN 3] Lumifell
+Lumifell uses Sanftes Leuchten!
+(Healing Glimmu - lowest HP%)
+Glimmu heals for 63 HP!
+Player Crystals: 0 - 3 = 0
+
+  Glimmu HP: 80 → 143
+
+---
+[TURN 4] Randal
+Randal uses Schale hoch!!
+Glimmu takes 42 damage! Not very effective...
+Enemy Crystals: 6 - 3 = 3
+
+  Glimmu HP: 143 → 101
+
+---
+[TURN 5] Randal
+Randal uses Schale hoch!!
+Pobbly takes 37 damage!
+Enemy Crystals: 3 - 3 = 0
+
+  Pobbly HP: 166 → 129
+
+End of Round 5:
+  Player Team: Pobbly (129/300), Glimmu (101/250), Lumifell (260/300)
+  Enemy Team: Randal (FAINTED), Randal (150/400), Randal (400/400)
+
+================================================================================
+
+===== ROUND 6 =====
+Crystals refilled! Player: 4 | Enemy: 4
+
+---
+[TURN 1] Glimmu
+Glimmu uses Funkenzwick!
+Randal takes 69 damage! Super effective!
+Player Crystals: 4 - 3 = 1
+
+  Randal HP: 150 → 81
+
+---
+[TURN 2] Pobbly
+Pobbly uses Basic Attack!
+Randal takes 42 damage!
+Player Crystals: 1
+
+  Randal HP: 81 → 39
+
+---
+[TURN 3] Lumifell
+Lumifell uses Basic Attack!
+Randal takes 29 damage!
+Player Crystals: 1
+
+  Randal HP: 39 → 10
+
+---
+[TURN 4] Randal
+Randal uses Schale hoch!!
+Glimmu takes 48 damage! Not very effective...
+Enemy Crystals: 4 - 3 = 1
+
+  Glimmu HP: 101 → 53
+
+---
+[TURN 5] Randal
+Randal uses Basic Attack!
+Pobbly takes 24 damage!
+Enemy Crystals: 1
+
+  Pobbly HP: 129 → 105
+
+End of Round 6:
+  Player Team: Pobbly (105/300), Glimmu (53/250), Lumifell (260/300)
+  Enemy Team: Randal (FAINTED), Randal (10/400), Randal (400/400)
+
+================================================================================
+
+===== ROUND 7 =====
+Crystals refilled! Player: 5 | Enemy: 5
+
+---
+[TURN 1] Glimmu
+Glimmu uses Funkenzwick!
+Randal takes 59 damage! Super effective!
+Player Crystals: 5 - 3 = 2
+
+  Randal HP: 10 → 0
+  Randal fainted!
+
+---
+[TURN 2] Pobbly
+Pobbly uses Basic Attack!
+(Target: Last Randal)
+Randal takes 36 damage!
+Player Crystals: 2
+
+  Randal HP: 400 → 364
+
+---
+[TURN 3] Lumifell
+Lumifell uses Sanftes Leuchten!
+(Healing Glimmu - lowest HP%)
+Glimmu heals for 63 HP!
+Player Crystals: 2 - 3 = 2
+
+  Glimmu HP: 53 → 116
+
+---
+[TURN 4] Randal (Last enemy standing!)
+Randal uses Schale hoch!!
+Glimmu takes 45 damage! Not very effective...
+Randal's DEF increased!
+Enemy Crystals: 5 - 3 = 2
+
+  Glimmu HP: 116 → 71
+
+End of Round 7:
+  Player Team: Pobbly (105/300), Glimmu (71/250), Lumifell (260/300)
+  Enemy Team: Randal (FAINTED), Randal (FAINTED), Randal (364/400)
+
+================================================================================
+
+===== ROUND 8 =====
+Crystals refilled! Player: 6 | Enemy: 6
+
+---
+[TURN 1] Glimmu
+Glimmu uses Funkenzwick!
+Randal takes 64 damage! CRITICAL HIT! Super effective!
+Randal is slowed!
+Player Crystals: 6 - 3 = 3
+
+  Randal HP: 364 → 300
+
+---
+[TURN 2] Pobbly
+Pobbly uses Schalenstoß!
+Randal takes 51 damage!
+Randal's DEF decreased!
+Player Crystals: 3 - 3 = 0
+
+  Randal HP: 300 → 249
+
+---
+[TURN 3] Lumifell
+Lumifell uses Basic Attack!
+Randal takes 32 damage!
+Player Crystals: 0
+
+  Randal HP: 249 → 217
+
+---
+[TURN 4] Randal (SLOWED, DEF buffed & debuffed)
+Randal uses Schale hoch!!
+Glimmu takes 41 damage! Not very effective...
+Enemy Crystals: 6 - 3 = 3
+
+  Glimmu HP: 71 → 30
+
+End of Round 8:
+  Player Team: Pobbly (105/300), Glimmu (30/250), Lumifell (260/300)
+  Enemy Team: Randal (FAINTED), Randal (FAINTED), Randal (217/400)
+
+================================================================================
+
+===== ROUND 9 =====
+Crystals refilled! Player: 4 | Enemy: 7
+
+---
+[TURN 1] Glimmu
+Glimmu uses Funkenzwick!
+Randal takes 72 damage! CRITICAL HIT! Super effective!
+Player Crystals: 4 - 3 = 1
+
+  Randal HP: 217 → 145
+
+---
+[TURN 2] Pobbly
+Pobbly uses Basic Attack!
+Randal takes 48 damage!
+Player Crystals: 1
+
+  Randal HP: 145 → 97
+
+---
+[TURN 3] Lumifell
+Lumifell uses Basic Attack!
+Randal takes 35 damage!
+Player Crystals: 1
+
+  Randal HP: 97 → 62
+
+---
+[TURN 4] Randal (Desperate!)
+Randal uses Schale hoch!!
+Glimmu takes 46 damage! Not very effective...
+Enemy Crystals: 7 - 3 = 4
+
+  Glimmu HP: 30 → 0
+  Glimmu fainted!
+
+End of Round 9:
+  Player Team: Pobbly (105/300), Glimmu (FAINTED), Lumifell (260/300)
+  Enemy Team: Randal (FAINTED), Randal (FAINTED), Randal (62/400)
+
+================================================================================
+
+===== ROUND 10 =====
+Crystals refilled! Player: 5 | Enemy: 8
+
+Turn Order: Lumifell (SPD 15) → Pobbly (SPD 15) → Randal (SPD 10)
+
+---
+[TURN 1] Lumifell
+Lumifell uses Sanftes Leuchten!
+(Healing Pobbly - lowest HP%)
+Pobbly heals for 75 HP!
+Player Crystals: 5 - 3 = 2
+
+  Pobbly HP: 105 → 180
+
+---
+[TURN 2] Pobbly
+Pobbly uses Basic Attack!
+Randal takes 44 damage!
+Player Crystals: 2
+
+  Randal HP: 62 → 18
+
+---
+[TURN 3] Randal
+Randal uses Schale hoch!!
+Pobbly takes 35 damage!
+Enemy Crystals: 8 - 3 = 5
+
+  Pobbly HP: 180 → 145
+
+End of Round 10:
+  Player Team: Pobbly (145/300), Glimmu (FAINTED), Lumifell (260/300)
+  Enemy Team: Randal (FAINTED), Randal (FAINTED), Randal (18/400)
+
+================================================================================
+
+===== ROUND 11 =====
+Crystals refilled! Player: 6 | Enemy: 9
+
+---
+[TURN 1] Lumifell
+Lumifell uses Sanftes Leuchten!
+(Healing Pobbly)
+Pobbly heals for 75 HP!
+Player Crystals: 6 - 3 = 3
+
+  Pobbly HP: 145 → 220
+
+---
+[TURN 2] Pobbly
+Pobbly uses Schalenstoß!
+Randal takes 49 damage!
+Player Crystals: 3 - 3 = 0
+
+  Randal HP: 18 → 0
+  Randal fainted!
+
+===== VICTORY! =====
+
+All enemy Eggos have fainted!
+
+================================================================================
+
+BATTLE SUMMARY:
+---------------
+Winner: PLAYER
+Rounds: 11
+Surviving Eggos: 2/3 (Pobbly, Lumifell)
+
+Final HP:
+  Pobbly: 220/300 (73%)
+  Glimmu: 0/250 (FAINTED)
+  Lumifell: 260/300 (87%)
+
+Key Moments:
+- Glimmu's speed advantage allowed first strikes each round
+- Type advantage (ELEKTRO > GESTEIN) dealt consistent damage
+- Lumifell's healing kept team alive in later rounds
+- Randal's high DEF made battles prolonged
+- Critical hits turned the tide in Rounds 2, 8, and 9
+
+Rewards (estimated):
+  XP: 150 (50 per enemy)
+  Shells: 450
+
+================================================================================
+END OF BATTLE LOG
+================================================================================

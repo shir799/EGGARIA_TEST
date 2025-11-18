@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eggo Collection - Eggaria</title>
+    <link rel="stylesheet" href="game/src/css/collection.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>EGGO COLLECTION</h1>
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-label">Total Eggos</div>
+                    <div class="stat-value" id="stat-total">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Species Discovered</div>
+                    <div class="stat-value" id="stat-species">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Team Size</div>
+                    <div class="stat-value" id="stat-team">0/3</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Section -->
+        <div class="team-section">
+            <h2>ACTIVE TEAM</h2>
+            <div class="team-slots" id="team-slots">
+                <div class="team-slot">
+                    <span style="color: var(--color-text-dim);">Empty Slot</span>
+                </div>
+                <div class="team-slot">
+                    <span style="color: var(--color-text-dim);">Empty Slot</span>
+                </div>
+                <div class="team-slot">
+                    <span style="color: var(--color-text-dim);">Empty Slot</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Collection Section -->
+        <div class="collection-section">
+            <h2>MY COLLECTION</h2>
+
+            <!-- Filters -->
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="COM">Common</button>
+                <button class="filter-btn" data-filter="UNC">Uncommon</button>
+                <button class="filter-btn" data-filter="RAR">Rare</button>
+                <button class="filter-btn" data-filter="EPIC">Epic</button>
+                <button class="filter-btn" data-filter="LEG">Legendary</button>
+                <button class="filter-btn" data-filter="MYTH">Mythic</button>
+            </div>
+
+            <!-- Eggo Grid -->
+            <div class="eggo-grid" id="eggo-grid">
+                <div class="loading">Loading collection</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="game/src/js/eggo-database.js"></script>
+    <script src="game/src/js/player-collection.js"></script>
+    <script src="game/src/js/eggo-manager.js"></script>
+
+    <script>
+        // UI Manager
+        class CollectionUI {
+            constructor() {
+                this.currentFilter = 'all';
+                this.notifications = [];
+            }
+
+            async init() {
+                // Initialize eggo manager
+                const initialized = await eggoManager.initialize();
+                if (!initialized) {
+                    this.showNotification('Failed to load Eggo database', 'error');
+                    return;
+                }
+
+                // Register callbacks
+                eggoManager.on('onCollectionUpdate', () => this.renderCollection());
+                eggoManager.on('onTeamUpdate', () => this.renderTeam());
+                eggoManager.on('onLevelUp', (data) => this.handleLevelUp(data));
+
+                // Setup filters
+                this.setupFilters();
+
+                // Initial render
+                this.renderAll();
+            }
+
+            setupFilters() {
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        this.currentFilter = btn.dataset.filter;
+                        this.renderCollection();
+                    });
+                });
+            }
+
+            renderAll() {
+                this.renderStats();
+                this.renderTeam();
+                this.renderCollection();
+            }
+
+            renderStats() {
+                const stats = eggoManager.getStats();
+                document.getElementById('stat-total').textContent = stats.totalEggos;
+                document.getElementById('stat-species').textContent = stats.speciesDiscovered;
+                document.getElementById('stat-team').textContent = `${stats.teamSize}/3`;
+            }
+
+            renderTeam() {
+                const team = eggoManager.getTeam();
+                const slotsContainer = document.getElementById('team-slots');
+                slotsContainer.innerHTML = '';
+
+                for (let i = 0; i < 3; i++) {
+                    const eggo = team[i];
+                    const slot = document.createElement('div');
+                    slot.className = 'team-slot';
+
+                    if (eggo) {
+                        slot.classList.add('filled');
+                        const species = eggo.getSpeciesData(eggoManager.database);
+
+                        slot.innerHTML = `
+                            <div class="team-eggo-info">
+                                <div class="team-eggo-name">${species.name}</div>
+                                <div class="team-eggo-level">Level ${eggo.level}</div>
+                                <div class="team-eggo-stats">
+                                    <span class="team-eggo-stat">HP: ${eggo.currentStats.hp}</span>
+                                    <span class="team-eggo-stat">ATK: ${eggo.currentStats.atk}</span>
+                                    <span class="team-eggo-stat">DEF: ${eggo.currentStats.def}</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-release" onclick="collectionUI.removeFromTeam('${eggo.uniqueId}')">
+                                Remove
+                            </button>
+                        `;
+                    } else {
+                        slot.innerHTML = '<span style="color: var(--color-text-dim);">Empty Slot</span>';
+                    }
+
+                    slotsContainer.appendChild(slot);
+                }
+
+                this.renderStats();
+            }
+
+            renderCollection() {
+                const grid = document.getElementById('eggo-grid');
+                const inventory = eggoManager.getInventory();
+
+                // Filter
+                const filtered = this.currentFilter === 'all'
+                    ? inventory
+                    : inventory.filter(eggo => {
+                        const species = eggo.getSpeciesData(eggoManager.database);
+                        return species.rarity === this.currentFilter;
+                    });
+
+                // Sort by level (descending)
+                filtered.sort((a, b) => b.level - a.level);
+
+                // Render
+                if (filtered.length === 0) {
+                    grid.innerHTML = `
+                        <div class="empty-state">
+                            <h3>No Eggos Found</h3>
+                            <p>Start your collection by catching Eggos in the wild!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = '';
+                filtered.forEach(eggo => {
+                    const card = this.createEggoCard(eggo);
+                    grid.appendChild(card);
+                });
+
+                this.renderStats();
+            }
+
+            createEggoCard(eggo) {
+                const species = eggo.getSpeciesData(eggoManager.database);
+                const isInTeam = eggoManager.collection.team.includes(eggo.uniqueId);
+                const xpProgress = eggo.getXPProgress();
+                const rarityConfig = eggoManager.database.getRarityConfig(species.rarity);
+
+                const card = document.createElement('div');
+                card.className = 'eggo-card';
+                card.setAttribute('data-rarity', species.rarity);
+                if (isInTeam) card.classList.add('in-team');
+
+                card.innerHTML = `
+                    <div class="eggo-card-header">
+                        <div>
+                            <div class="eggo-name">${species.name}</div>
+                            <span class="eggo-rarity" style="background: var(--rarity-${species.rarity})">
+                                ${rarityConfig.name}
+                            </span>
+                        </div>
+                        <div class="eggo-level">Lv ${eggo.level}</div>
+                    </div>
+
+                    <div class="eggo-types">
+                        ${species.types.map(type => `<span class="type-badge">${type}</span>`).join('')}
+                    </div>
+
+                    <div class="eggo-stats">
+                        <div class="stat">
+                            <div class="stat-name">HP</div>
+                            <div class="stat-value">${eggo.currentStats.hp}</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-name">ATK</div>
+                            <div class="stat-value">${eggo.currentStats.atk}</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-name">DEF</div>
+                            <div class="stat-value">${eggo.currentStats.def}</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-name">SPD</div>
+                            <div class="stat-value">${eggo.currentStats.spd}</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-name">FOK</div>
+                            <div class="stat-value">${eggo.currentStats.fok}</div>
+                        </div>
+                    </div>
+
+                    <div class="xp-section">
+                        <div class="xp-label">
+                            <span>XP: ${eggo.xp} / ${eggo.getXPToNextLevel()}</span>
+                            <span>${Math.floor(xpProgress)}%</span>
+                        </div>
+                        <div class="xp-bar">
+                            <div class="xp-fill" style="width: ${xpProgress}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="eggo-actions">
+                        <button
+                            class="btn btn-team ${isInTeam ? 'in-team' : ''}"
+                            onclick="collectionUI.toggleTeam('${eggo.uniqueId}')"
+                            ${isInTeam ? '' : (eggoManager.collection.team.length >= 3 ? 'disabled' : '')}
+                        >
+                            ${isInTeam ? 'Remove from Team' : 'Add to Team'}
+                        </button>
+                        <button
+                            class="btn btn-xp"
+                            onclick="collectionUI.giveTestXP('${eggo.uniqueId}')"
+                        >
+                            +100 XP
+                        </button>
+                        <button
+                            class="btn btn-release"
+                            onclick="collectionUI.releaseEggo('${eggo.uniqueId}')"
+                        >
+                            Release
+                        </button>
+                    </div>
+
+                    <div class="token-info">
+                        Release Value: <span class="token-count">${eggoManager.database.calculateReleaseTokens(species.id, eggo.level)}</span> ${species.name} Tokens
+                    </div>
+                `;
+
+                return card;
+            }
+
+            toggleTeam(uniqueId) {
+                try {
+                    if (eggoManager.collection.team.includes(uniqueId)) {
+                        eggoManager.removeFromTeam(uniqueId);
+                        this.showNotification('Removed from team', 'success');
+                    } else {
+                        eggoManager.addToTeam(uniqueId);
+                        this.showNotification('Added to team', 'success');
+                    }
+                } catch (error) {
+                    this.showNotification(error.message, 'error');
+                }
+            }
+
+            removeFromTeam(uniqueId) {
+                eggoManager.removeFromTeam(uniqueId);
+                this.showNotification('Removed from team', 'success');
+            }
+
+            giveTestXP(uniqueId) {
+                const levelUps = eggoManager.giveXP(uniqueId, 100);
+                if (levelUps.length === 0) {
+                    this.showNotification('Gained 100 XP', 'success');
+                }
+            }
+
+            releaseEggo(uniqueId) {
+                const eggo = eggoManager.collection.inventory.get(uniqueId);
+                const species = eggo.getSpeciesData(eggoManager.database);
+
+                if (confirm(`Release ${species.name} (Lv${eggo.level})?\n\nYou will receive ${eggoManager.database.calculateReleaseTokens(species.id, eggo.level)} ${species.name} Tokens.`)) {
+                    try {
+                        const result = eggoManager.releaseEggo(uniqueId);
+                        this.showNotification(
+                            `Released ${result.speciesName}! +${result.tokensGained} tokens (Total: ${result.totalTokens})`,
+                            'success'
+                        );
+                    } catch (error) {
+                        this.showNotification(error.message, 'error');
+                    }
+                }
+            }
+
+            handleLevelUp(data) {
+                const species = data.eggo.getSpeciesData(eggoManager.database);
+                data.levelUps.forEach(levelUp => {
+                    this.showNotification(
+                        `${species.name} leveled up to ${levelUp.level}!`,
+                        'level-up'
+                    );
+                });
+            }
+
+            showNotification(message, type = 'success') {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.textContent = message;
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.style.animation = 'slideIn 0.3s ease reverse';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }
+        }
+
+        // Initialize UI
+        const collectionUI = new CollectionUI();
+        collectionUI.init();
+    </script>
+</body>
+</html>

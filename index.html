@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eggaria - Egg Clicker RPG</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <!-- GLOBAL HUD (Always Visible) -->
+    <header class="hud">
+        <div class="hud-left">
+            <div class="hud-item">
+                <span class="hud-label">🥚 Shell:</span>
+                <span class="hud-value" id="shellCounter">0</span>
+            </div>
+        </div>
+
+        <div class="hud-center">
+            <h1 class="game-title">EGGARIA</h1>
+        </div>
+
+        <div class="hud-right">
+            <div class="hud-item">
+                <span class="hud-label">💰 ECcoin:</span>
+                <span class="hud-value" id="eccoinCounter">0</span>
+            </div>
+            <button class="hud-button settings-btn" id="settingsBtn" title="Settings">⚙️</button>
+        </div>
+    </header>
+
+    <!-- XP BAR -->
+    <div class="xp-bar-container">
+        <div class="xp-bar">
+            <div class="xp-fill" id="xpFill" style="width: 45%;"></div>
+        </div>
+        <div class="xp-label">
+            <span id="levelDisplay">Level 5</span>
+            <span id="xpDisplay">450 / 1000 XP</span>
+        </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="tab-navigation">
+        <button class="tab-btn active" data-tab="clicker" title="Central Golden Egg">
+            <span class="tab-icon">🥚</span>
+            <span class="tab-label">Clicker</span>
+        </button>
+        <button class="tab-btn" data-tab="battle" title="Auto-Battles">
+            <span class="tab-icon">⚔️</span>
+            <span class="tab-label">Battle</span>
+        </button>
+        <button class="tab-btn" data-tab="collection" title="Eggo Inventory">
+            <span class="tab-icon">📖</span>
+            <span class="tab-label">Collection</span>
+        </button>
+        <button class="tab-btn" data-tab="shop" title="Buy Upgrades/Items">
+            <span class="tab-icon">🏪</span>
+            <span class="tab-label">Shop</span>
+        </button>
+        <button class="tab-btn" data-tab="map" title="Regions">
+            <span class="tab-icon">🗺️</span>
+            <span class="tab-label">Map</span>
+        </button>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="game-content">
+
+        <!-- TAB 1: CLICKER -->
+        <section id="clicker" class="tab-content active">
+            <div class="clicker-container">
+                <h2>Golden Egg</h2>
+                <p class="subtitle">Click to gain Shell</p>
+
+                <!-- GOLDEN EGG (CSS-based asset) -->
+                <div class="golden-egg-wrapper">
+                    <button class="golden-egg" id="eggButton" title="Click to gain Shell">
+                        <span class="egg-text">🥚</span>
+                    </button>
+                </div>
+
+                <!-- CLICK FEEDBACK -->
+                <div class="click-feedback" id="clickFeedback">+1 Shell</div>
+
+                <!-- STATS -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Current Click</h3>
+                        <p class="stat-value" id="currentClick">1</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Clicks</h3>
+                        <p class="stat-value" id="totalClicks">12,450</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Shell/Min</h3>
+                        <p class="stat-value" id="shellPerMin">150</p>
+                    </div>
+                </div>
+
+                <!-- QUICK UPGRADES -->
+                <div class="upgrades-section">
+                    <h3>Quick Upgrades</h3>
+                    <div class="upgrades-grid">
+                        <button class="upgrade-card upgrade-affordable" title="Increase Shell per click">
+                            <div class="upgrade-icon">📈</div>
+                            <div class="upgrade-name">Power Up</div>
+                            <div class="upgrade-cost">100 Shell</div>
+                        </button>
+                        <button class="upgrade-card upgrade-expensive" title="Unlock new egg type">
+                            <div class="upgrade-icon">✨</div>
+                            <div class="upgrade-name">Magic Egg</div>
+                            <div class="upgrade-cost">500 ECcoin</div>
+                        </button>
+                        <button class="upgrade-card upgrade-locked" title="Requires Level 10">
+                            <div class="upgrade-icon">🔒</div>
+                            <div class="upgrade-name">Legendary</div>
+                            <div class="upgrade-cost">Locked</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: BATTLE -->
+        <section id="battle" class="tab-content">
+            <h2>Auto-Battles</h2>
+            <p class="subtitle">Deploy your Eggos to battle enemies</p>
+
+            <div class="battle-container">
+                <!-- PLAYER TEAM -->
+                <div class="team-section">
+                    <h3>Your Team</h3>
+                    <div class="team-display">
+                        <div class="eggo-slot">
+                            <div class="eggo-card-battle" style="background-color: #FFD700;">
+                                <div class="eggo-name">Golden</div>
+                                <div class="eggo-level">Lv. 12</div>
+                            </div>
+                        </div>
+                        <div class="eggo-slot">
+                            <div class="eggo-card-battle" style="background-color: #40E0D0;">
+                                <div class="eggo-name">Turquoise</div>
+                                <div class="eggo-level">Lv. 8</div>
+                            </div>
+                        </div>
+                        <div class="eggo-slot">
+                            <div class="eggo-card-battle" style="background-color: #FF6B6B;">
+                                <div class="eggo-name">Crimson</div>
+                                <div class="eggo-level">Lv. 5</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VS -->
+                <div class="vs-separator">
+                    <span>VS</span>
+                </div>
+
+                <!-- ENEMY TEAM -->
+                <div class="team-section">
+                    <h3>Enemy</h3>
+                    <div class="team-display">
+                        <div class="eggo-slot">
+                            <div class="eggo-card-battle enemy" style="background-color: #9B59B6;">
+                                <div class="eggo-name">Shadow</div>
+                                <div class="eggo-level">Lv. 10</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BATTLE CONTROLS -->
+            <div class="battle-controls">
+                <button class="btn btn-primary" id="startBattleBtn">Start Battle</button>
+                <button class="btn btn-secondary">Auto Battle (5x)</button>
+            </div>
+
+            <!-- BATTLE LOG -->
+            <div class="battle-log">
+                <h3>Battle Log</h3>
+                <div class="log-entries">
+                    <div class="log-entry">Golden used Attack! (45 damage)</div>
+                    <div class="log-entry">Shadow used Defend! (blocks 20 damage)</div>
+                    <div class="log-entry">Victory! Gained 250 Shell & 50 XP</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: COLLECTION -->
+        <section id="collection" class="tab-content">
+            <h2>Eggo Collection</h2>
+            <p class="subtitle">Manage your Egg creatures</p>
+
+            <div class="collection-filters">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="type-fire">Fire</button>
+                <button class="filter-btn" data-filter="type-water">Water</button>
+                <button class="filter-btn" data-filter="type-nature">Nature</button>
+                <button class="filter-btn" data-filter="type-light">Light</button>
+            </div>
+
+            <div class="eggo-grid">
+                <!-- EGGO CARD 1 -->
+                <div class="eggo-collection-card type-fire">
+                    <div class="card-image">
+                        <div class="eggo-avatar" style="background: linear-gradient(135deg, #FF6B6B, #FF8E72);">
+                            🔥
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <h3>Flameling</h3>
+                        <p class="type-badge">Fire Type</p>
+                        <div class="stats-mini">
+                            <span>Lv. 12</span>
+                            <span>ATK: 18</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EGGO CARD 2 -->
+                <div class="eggo-collection-card type-water">
+                    <div class="card-image">
+                        <div class="eggo-avatar" style="background: linear-gradient(135deg, #40E0D0, #5DADE2);">
+                            💧
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <h3>Aquavian</h3>
+                        <p class="type-badge">Water Type</p>
+                        <div class="stats-mini">
+                            <span>Lv. 8</span>
+                            <span>DEF: 22</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EGGO CARD 3 -->
+                <div class="eggo-collection-card type-nature">
+                    <div class="card-image">
+                        <div class="eggo-avatar" style="background: linear-gradient(135deg, #52B788, #74C69D);">
+                            🌿
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <h3>Sproutlet</h3>
+                        <p class="type-badge">Nature Type</p>
+                        <div class="stats-mini">
+                            <span>Lv. 15</span>
+                            <span>SPD: 19</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EGGO CARD 4 -->
+                <div class="eggo-collection-card type-light">
+                    <div class="card-image">
+                        <div class="eggo-avatar" style="background: linear-gradient(135deg, #FFD700, #FFED4E);">
+                            ⭐
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <h3>Luminant</h3>
+                        <p class="type-badge">Light Type</p>
+                        <div class="stats-mini">
+                            <span>Lv. 5</span>
+                            <span>SP.ATK: 25</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EGGO CARD 5 -->
+                <div class="eggo-collection-card type-fire">
+                    <div class="card-image">
+                        <div class="eggo-avatar" style="background: linear-gradient(135deg, #9B59B6, #AF7AC5);">
+                            🌙
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <h3>Nyxling</h3>
+                        <p class="type-badge">Dark Type</p>
+                        <div class="stats-mini">
+                            <span>Lv. 10</span>
+                            <span>SP.DEF: 20</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EMPTY SLOT -->
+                <div class="eggo-collection-card empty-slot">
+                    <div class="card-image">
+                        <div class="empty-placeholder">?</div>
+                    </div>
+                    <div class="card-info">
+                        <h3>Unknown</h3>
+                        <p class="type-badge">Not Found</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: SHOP -->
+        <section id="shop" class="tab-content">
+            <h2>Shop</h2>
+            <p class="subtitle">Purchase upgrades and special items</p>
+
+            <div class="shop-tabs">
+                <button class="shop-tab-btn active" data-shop-tab="upgrades">Upgrades</button>
+                <button class="shop-tab-btn" data-shop-tab="items">Items</button>
+                <button class="shop-tab-btn" data-shop-tab="special">Special</button>
+            </div>
+
+            <!-- UPGRADES TAB -->
+            <div class="shop-section active" id="upgrades">
+                <div class="shop-grid">
+                    <div class="shop-item">
+                        <div class="item-icon">📈</div>
+                        <h3>Click Power +10</h3>
+                        <p class="item-desc">Increase Shell per click by 10</p>
+                        <div class="item-price">
+                            <span>100</span>
+                            <span class="price-currency">🥚</span>
+                        </div>
+                        <button class="btn btn-shop">Buy</button>
+                    </div>
+
+                    <div class="shop-item">
+                        <div class="item-icon">⚡</div>
+                        <h3>Generator Boost</h3>
+                        <p class="item-desc">+50 Shell/min passive</p>
+                        <div class="item-price">
+                            <span>250</span>
+                            <span class="price-currency">💰</span>
+                        </div>
+                        <button class="btn btn-shop">Buy</button>
+                    </div>
+
+                    <div class="shop-item">
+                        <div class="item-icon">🔄</div>
+                        <h3>Auto Clicker Lv.1</h3>
+                        <p class="item-desc">Automatic clicks (1/sec)</p>
+                        <div class="item-price">
+                            <span>500</span>
+                            <span class="price-currency">💰</span>
+                        </div>
+                        <button class="btn btn-shop">Buy</button>
+                    </div>
+
+                    <div class="shop-item locked">
+                        <div class="item-icon">🔒</div>
+                        <h3>Mega Egg</h3>
+                        <p class="item-desc">Unlock special egg type</p>
+                        <div class="item-price">
+                            <span>9999</span>
+                            <span class="price-currency">💰</span>
+                        </div>
+                        <button class="btn btn-shop disabled" disabled>Locked</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ITEMS TAB -->
+            <div class="shop-section" id="items">
+                <div class="shop-grid">
+                    <div class="shop-item">
+                        <div class="item-icon">💊</div>
+                        <h3>XP Potion</h3>
+                        <p class="item-desc">+50 XP instantly</p>
+                        <div class="item-price">
+                            <span>50</span>
+                            <span class="price-currency">💰</span>
+                        </div>
+                        <button class="btn btn-shop">Buy</button>
+                    </div>
+
+                    <div class="shop-item">
+                        <div class="item-icon">🎁</div>
+                        <h3>Mystery Box</h3>
+                        <p class="item-desc">Random Eggo!</p>
+                        <div class="item-price">
+                            <span>300</span>
+                            <span class="price-currency">💰</span>
+                        </div>
+                        <button class="btn btn-shop">Buy</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SPECIAL TAB -->
+            <div class="shop-section" id="special">
+                <div class="shop-grid">
+                    <div class="shop-item featured">
+                        <div class="item-icon">⭐</div>
+                        <h3>Premium Pass</h3>
+                        <p class="item-desc">+50% XP & Shell gains for 7 days</p>
+                        <div class="item-price">
+                            <span>4999</span>
+                            <span class="price-currency">💰</span>
+                        </div>
+                        <button class="btn btn-primary">Premium!</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: MAP -->
+        <section id="map" class="tab-content">
+            <h2>World Map</h2>
+            <p class="subtitle">Explore regions to find powerful Eggos</p>
+
+            <div class="map-container">
+                <div class="region-card">
+                    <div class="region-icon">🌲</div>
+                    <h3>Emerald Forest</h3>
+                    <p class="region-desc">Nature-type Eggos</p>
+                    <p class="region-status">Recommended Lv: 1-5</p>
+                    <button class="btn btn-secondary">Explore</button>
+                </div>
+
+                <div class="region-card">
+                    <div class="region-icon">🔥</div>
+                    <h3>Inferno Peak</h3>
+                    <p class="region-desc">Fire-type Eggos</p>
+                    <p class="region-status">Recommended Lv: 5-10</p>
+                    <button class="btn btn-secondary">Explore</button>
+                </div>
+
+                <div class="region-card">
+                    <div class="region-icon">💧</div>
+                    <h3>Crystal Lagoon</h3>
+                    <p class="region-desc">Water-type Eggos</p>
+                    <p class="region-status">Recommended Lv: 8-12</p>
+                    <button class="btn btn-secondary">Explore</button>
+                </div>
+
+                <div class="region-card locked">
+                    <div class="region-icon">⭐</div>
+                    <h3>Celestial Realm</h3>
+                    <p class="region-desc">Light-type Eggos (Rare)</p>
+                    <p class="region-status">Locked - Level 20 Required</p>
+                    <button class="btn btn-secondary disabled" disabled>Locked</button>
+                </div>
+
+                <div class="region-card locked">
+                    <div class="region-icon">🌙</div>
+                    <h3>Void Abyss</h3>
+                    <p class="region-desc">Dark-type Eggos (Legendary)</p>
+                    <p class="region-status">Locked - Level 30 Required</p>
+                    <button class="btn btn-secondary disabled" disabled>Locked</button>
+                </div>
+
+                <div class="region-card disabled">
+                    <div class="region-icon">👑</div>
+                    <h3>???</h3>
+                    <p class="region-desc">Hidden Area</p>
+                    <p class="region-status">Coming Soon</p>
+                    <button class="btn btn-secondary disabled" disabled>Soon</button>
+                </div>
+            </div>
+
+            <!-- MAP LEGEND -->
+            <div class="map-legend">
+                <h4>Region Legend</h4>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #52B788;"></span>
+                        <span>Nature Region</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #FF6B6B;"></span>
+                        <span>Fire Region</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #40E0D0;"></span>
+                        <span>Water Region</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- SETTINGS MODAL -->
+    <div class="modal hidden" id="settingsModal">
+        <div class="modal-overlay" id="modalOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button class="modal-close" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-group">
+                    <label>
+                        <input type="checkbox" id="soundToggle" checked> Sound Effects
+                    </label>
+                </div>
+                <div class="settings-group">
+                    <label>
+                        <input type="checkbox" id="musicToggle" checked> Background Music
+                    </label>
+                </div>
+                <div class="settings-group">
+                    <label>
+                        <input type="checkbox" id="animationToggle" checked> Animations
+                    </label>
+                </div>
+                <hr>
+                <div class="settings-group">
+                    <button class="btn btn-secondary full-width" id="saveGameBtn">Save Game</button>
+                </div>
+                <div class="settings-group">
+                    <button class="btn btn-secondary full-width" id="loadGameBtn">Load Game</button>
+                </div>
+                <div class="settings-group">
+                    <button class="btn btn-danger full-width" id="resetGameBtn">Reset Game</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="game-footer">
+        <p>&copy; 2024 Eggaria - Egg Clicker RPG | Made with 🥚 &amp; 💜</p>
+        <p><small>Free assets from OpenGameArt.org</small></p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
