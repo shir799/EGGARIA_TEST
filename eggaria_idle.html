@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EGGARIA - Idle Clicker Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .game-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 3.5em;
+            text-shadow: 0 0 30px rgba(255,215,0,0.9);
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px rgba(255,215,0,0.5); }
+            50% { text-shadow: 0 0 40px rgba(255,215,0,1); }
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #ffd700;
+            font-style: italic;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            background: rgba(0,0,0,0.5);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid rgba(255,215,0,0.3);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255,215,0,0.5);
+        }
+
+        .stat-per-sec {
+            font-size: 0.85em;
+            color: #0f0;
+            margin-top: 5px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr 350px;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 1400px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: rgba(0,0,0,0.4);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,215,0,0.2);
+        }
+
+        .panel h2 {
+            margin-bottom: 15px;
+            color: #ffd700;
+            border-bottom: 2px solid #ffd700;
+            padding-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        /* GOLDEN EGG - MAIN CLICKER */
+        .egg-clicker-area {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .golden-egg {
+            width: 350px;
+            height: 350px;
+            margin: 20px auto;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s;
+            filter: drop-shadow(0 0 40px rgba(255,215,0,0.8));
+        }
+
+        .golden-egg:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 0 60px rgba(255,215,0,1));
+        }
+
+        .golden-egg:active {
+            transform: scale(0.95);
+        }
+
+        .egg-svg {
+            width: 100%;
+            height: 100%;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .click-particle {
+            position: absolute;
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 28px;
+            pointer-events: none;
+            animation: floatUp 1.5s forwards;
+            text-shadow: 0 0 10px rgba(255,215,0,0.8);
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-150px) scale(1.5); }
+        }
+
+        .click-power-display {
+            font-size: 1.5em;
+            color: #ffd700;
+            margin-top: 20px;
+        }
+
+        /* EGGOS SHOP */
+        .eggo-shop {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .eggo-shop-item {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            border: 2px solid rgba(255,215,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .eggo-shop-item:hover {
+            transform: translateX(5px);
+            border-color: #ffd700;
+            box-shadow: 0 0 20px rgba(255,215,0,0.3);
+        }
+
+        .eggo-shop-item.affordable {
+            border-color: #0f0;
+        }
+
+        .eggo-shop-item.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .eggo-info {
+            flex: 1;
+        }
+
+        .eggo-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .eggo-icon {
+            font-size: 2em;
+        }
+
+        .eggo-owned {
+            color: #0f0;
+            font-size: 0.9em;
+        }
+
+        .eggo-production {
+            color: #ffd700;
+            font-size: 0.85em;
+            margin-top: 3px;
+        }
+
+        .eggo-cost {
+            text-align: right;
+        }
+
+        .cost-value {
+            font-size: 1.3em;
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .buy-button {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: all 0.3s;
+        }
+
+        .buy-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(56,239,125,0.5);
+        }
+
+        .buy-button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* UPGRADES */
+        .upgrade-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .upgrade-card {
+            background: rgba(100,50,200,0.3);
+            border: 2px solid rgba(160,100,255,0.5);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upgrade-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(160,100,255,0.5);
+        }
+
+        .upgrade-card.purchased {
+            background: rgba(0,255,0,0.2);
+            border-color: #0f0;
+            opacity: 0.6;
+        }
+
+        .upgrade-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #ffd700;
+        }
+
+        .upgrade-desc {
+            font-size: 0.85em;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        /* STORY PANEL */
+        .story-content {
+            background: linear-gradient(135deg, rgba(0,0,0,0.7), rgba(50,0,50,0.5));
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        .story-title {
+            font-size: 1.3em;
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .story-text {
+            margin-bottom: 15px;
+        }
+
+        .story-choice {
+            background: rgba(255,215,0,0.2);
+            border: 2px solid #ffd700;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .story-choice:hover {
+            background: rgba(255,215,0,0.4);
+            transform: translateX(10px);
+        }
+
+        /* QUESTS */
+        .quest-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .quest-item {
+            background: rgba(255,255,255,0.1);
+            border-left: 4px solid #ffd700;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        .quest-item.completed {
+            border-left-color: #0f0;
+            opacity: 0.7;
+        }
+
+        .quest-title {
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 8px;
+        }
+
+        .quest-description {
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .quest-progress {
+            background: rgba(0,0,0,0.5);
+            border-radius: 10px;
+            height: 20px;
+            margin: 10px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .quest-progress-fill {
+            background: linear-gradient(90deg, #667eea, #ffd700);
+            height: 100%;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .quest-reward {
+            color: #0f0;
+            font-size: 0.9em;
+        }
+
+        .quest-claim-btn {
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        /* REGIONS */
+        .region-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .region-card {
+            background: linear-gradient(135deg, rgba(0,0,0,0.6), rgba(50,50,100,0.4));
+            border: 2px solid #888;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .region-card:hover {
+            transform: scale(1.05);
+            border-color: #ffd700;
+        }
+
+        .region-card.locked {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .region-card.current {
+            border-color: #0f0;
+            box-shadow: 0 0 30px rgba(0,255,0,0.5);
+        }
+
+        .region-card.completed {
+            border-color: #ffd700;
+            background: linear-gradient(135deg, rgba(255,215,0,0.2), rgba(255,140,0,0.2));
+        }
+
+        .region-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .region-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+
+        .region-fragment {
+            color: #ffd700;
+            font-size: 0.9em;
+        }
+
+        /* FRAGMENTS */
+        .fragment-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .fragment {
+            width: 60px;
+            height: 60px;
+            background: #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .fragment.obtained {
+            background: radial-gradient(circle, #ffd700, #ff8800);
+            box-shadow: 0 0 20px rgba(255,215,0,0.8);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* ACHIEVEMENTS */
+        .achievement-item {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,215,0,0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .achievement-item.unlocked {
+            border-color: #0f0;
+            background: rgba(0,255,0,0.1);
+        }
+
+        .achievement-icon {
+            font-size: 2em;
+        }
+
+        .achievement-info {
+            flex: 1;
+        }
+
+        .achievement-name {
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .achievement-desc {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        /* NOTIFICATIONS */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, rgba(0,0,0,0.95), rgba(50,0,50,0.9));
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            padding: 15px 25px;
+            color: #ffd700;
+            font-weight: bold;
+            z-index: 1000;
+            animation: slideIn 0.5s, slideOut 0.5s 3.5s;
+            max-width: 400px;
+            box-shadow: 0 0 30px rgba(255,215,0,0.5);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(500px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(500px); opacity: 0; }
+        }
+
+        /* TABS */
+        .tab-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: rgba(0,0,0,0.5);
+            border: 2px solid #666;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: #ffd700;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: #ffd700;
+            box-shadow: 0 0 20px rgba(102,126,234,0.5);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* PRESTIGE */
+        .prestige-panel {
+            background: linear-gradient(135deg, rgba(255,0,100,0.3), rgba(100,0,255,0.3));
+            border: 3px solid #f0f;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .prestige-title {
+            font-size: 2em;
+            color: #f0f;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255,0,255,0.8);
+        }
+
+        .prestige-desc {
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+
+        .prestige-btn {
+            background: linear-gradient(135deg, #f0f, #f0a);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .prestige-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255,0,255,0.8);
+        }
+
+        /* SCROLLBARS */
+        .scrollable::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .scrollable::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+        }
+
+        .scrollable::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .scrollable::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        /* MODAL */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2em;
+            cursor: pointer;
+            color: #fff;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            color: #ffd700;
+            transform: rotate(90deg);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>⚡ EGGARIA ⚡</h1>
+            <div class="subtitle">Beyond the Ice Wall - Idle Adventure</div>
+        </div>
+
+        <!-- STATS BAR -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-label">Schalen</div>
+                <div class="stat-value" id="shellsDisplay">0</div>
+                <div class="stat-per-sec">+<span id="shellsPerSec">0</span>/s</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">ECcoins</div>
+                <div class="stat-value" id="eccoinsDisplay">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Fragmente</div>
+                <div class="stat-value" id="fragmentsDisplay">0/10</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Eggos</div>
+                <div class="stat-value" id="eggoCountDisplay">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Prestige Level</div>
+                <div class="stat-value" id="prestigeDisplay">0</div>
+            </div>
+        </div>
+
+        <!-- FRAGMENTS -->
+        <div class="fragment-container" id="fragmentContainer">
+            <div class="fragment" data-fragment="1">1</div>
+            <div class="fragment" data-fragment="2">2</div>
+            <div class="fragment" data-fragment="3">3</div>
+            <div class="fragment" data-fragment="4">4</div>
+            <div class="fragment" data-fragment="5">5</div>
+            <div class="fragment" data-fragment="6">6</div>
+            <div class="fragment" data-fragment="7">7</div>
+            <div class="fragment" data-fragment="8">8</div>
+            <div class="fragment" data-fragment="9">9</div>
+            <div class="fragment" data-fragment="10">10</div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('home')">🏠 Hauptbereich</button>
+            <button class="tab-btn" onclick="switchTab('story')">📖 Story</button>
+            <button class="tab-btn" onclick="switchTab('upgrades')">⬆️ Upgrades</button>
+            <button class="tab-btn" onclick="switchTab('achievements')">🏆 Erfolge</button>
+            <button class="tab-btn" onclick="switchTab('prestige')">✨ Prestige</button>
+        </div>
+
+        <!-- TAB: HOME -->
+        <div id="tab-home" class="tab-content active">
+            <div class="main-layout">
+                <!-- LEFT: EGGOS SHOP -->
+                <div class="panel">
+                    <h2>🥚 Eggos kaufen</h2>
+                    <div class="eggo-shop scrollable" id="eggoShop"></div>
+                </div>
+
+                <!-- CENTER: EGG CLICKER -->
+                <div class="panel">
+                    <div class="egg-clicker-area">
+                        <h2>Das Goldene Ei</h2>
+                        <div class="golden-egg" id="goldenEgg" onclick="clickEgg()">
+                            <svg class="egg-svg" viewBox="0 0 200 300">
+                                <defs>
+                                    <radialGradient id="eggGrad">
+                                        <stop offset="0%" style="stop-color:#fff5aa;stop-opacity:1" />
+                                        <stop offset="50%" style="stop-color:#ffd700;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#ff8800;stop-opacity:1" />
+                                    </radialGradient>
+                                </defs>
+                                <ellipse cx="100" cy="150" rx="85" ry="130" fill="url(#eggGrad)" />
+                            </svg>
+                        </div>
+                        <div class="click-power-display">
+                            💫 +<span id="clickPowerDisplay">1</span> pro Klick
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: QUESTS -->
+                <div class="panel">
+                    <h2>📜 Aktive Quests</h2>
+                    <div class="quest-list scrollable" id="questList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: STORY -->
+        <div id="tab-story" class="tab-content">
+            <div class="panel">
+                <h2>📖 Die Geschichte von Eggaria</h2>
+                <div id="storyContainer"></div>
+
+                <h3 style="margin-top: 30px; color: #ffd700;">🗺️ Regionen</h3>
+                <div class="region-grid" id="regionGrid"></div>
+            </div>
+        </div>
+
+        <!-- TAB: UPGRADES -->
+        <div id="tab-upgrades" class="tab-content">
+            <div class="panel">
+                <h2>⬆️ Upgrades</h2>
+                <div class="upgrade-grid" id="upgradeGrid"></div>
+            </div>
+        </div>
+
+        <!-- TAB: ACHIEVEMENTS -->
+        <div id="tab-achievements" class="tab-content">
+            <div class="panel">
+                <h2>🏆 Erfolge</h2>
+                <div id="achievementList"></div>
+            </div>
+        </div>
+
+        <!-- TAB: PRESTIGE -->
+        <div id="tab-prestige" class="tab-content">
+            <div class="prestige-panel">
+                <div class="prestige-title">✨ PRESTIGE SYSTEM ✨</div>
+                <div class="prestige-desc">
+                    Wenn du prestigierst, verlierst du alles außer deinen Fragmenten und Erfolgen.
+                    <br><br>
+                    <strong>Aber:</strong> Du erhältst permanente Boni basierend auf deinem Fortschritt!
+                    <br><br>
+                    <span style="color: #0f0;">Aktueller Prestige-Bonus: +<span id="prestigeBonusDisplay">0</span>% auf alle Produktion</span>
+                </div>
+                <button class="prestige-btn" onclick="doPrestige()">
+                    Prestige ausführen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // GAME STATE
+        // ========================================
+
+        let gameState = {
+            // Resources
+            shells: 0,
+            eccoins: 0,
+            shellsPerSecond: 0,
+            clickPower: 1,
+
+            // Progression
+            currentRegion: 1,
+            fragmentsCollected: 0,
+            prestigeLevel: 0,
+            prestigeBonus: 0,
+
+            // Eggos owned
+            eggos: {},
+
+            // Upgrades
+            upgrades: {},
+
+            // Quests
+            quests: [],
+            completedQuests: [],
+
+            // Achievements
+            achievements: {},
+
+            // Story
+            storyProgress: 0,
+            unlockedRegions: [1],
+
+            // Stats
+            totalClicks: 0,
+            totalShellsEarned: 0,
+            playTime: 0
+        };
+
+        // ========================================
+        // EGGOS DATA - IDLE PRODUCERS
+        // ========================================
+
+        const EGGOS_DATA = {
+            pobbly: {
+                id: 'pobbly',
+                name: 'Pobbly',
+                icon: '🥚',
+                baseProduction: 0.1,
+                baseCost: 15,
+                costMultiplier: 1.15,
+                description: 'Ein kleines Schleim-Eggo. Produziert Schalen.',
+                unlockRegion: 1
+            },
+            glimmu: {
+                id: 'glimmu',
+                name: 'Glimmu',
+                icon: '⚡',
+                baseProduction: 1,
+                baseCost: 100,
+                costMultiplier: 1.15,
+                description: 'Ein elektrisches Eggo. Blitzt vor Energie!',
+                unlockRegion: 1
+            },
+            rasier: {
+                id: 'rasier',
+                name: 'Rasier',
+                icon: '🪨',
+                baseProduction: 8,
+                baseCost: 1100,
+                costMultiplier: 1.15,
+                description: 'Scharfe Klingen sammeln Schalen effizient.',
+                unlockRegion: 1
+            },
+            lumifell: {
+                id: 'lumifell',
+                name: 'Lumifell',
+                icon: '✨',
+                baseProduction: 47,
+                baseCost: 12000,
+                costMultiplier: 1.15,
+                description: 'Leuchtet hell und zieht Schalen magisch an.',
+                unlockRegion: 2
+            },
+            randal: {
+                id: 'randal',
+                name: 'Randal',
+                icon: '🐕',
+                baseProduction: 260,
+                baseCost: 130000,
+                costMultiplier: 1.15,
+                description: 'Ein treuer Begleiter, der Schalen sammelt.',
+                unlockRegion: 2
+            },
+            krustein: {
+                id: 'krustein',
+                name: 'Krustein',
+                icon: '🛡️',
+                baseProduction: 1400,
+                baseCost: 1400000,
+                costMultiplier: 1.15,
+                description: 'Harte Schale, weicher Kern. Massive Produktion!',
+                unlockRegion: 3
+            },
+            chronowurm: {
+                id: 'chronowurm',
+                name: 'Chronowurm',
+                icon: '⏰',
+                baseProduction: 7800,
+                baseCost: 20000000,
+                costMultiplier: 1.15,
+                description: 'Manipuliert Zeit um mehr zu produzieren.',
+                unlockRegion: 4
+            },
+            aurumander: {
+                id: 'aurumander',
+                name: 'Aurumander',
+                icon: '💰',
+                baseProduction: 44000,
+                baseCost: 330000000,
+                costMultiplier: 1.15,
+                description: 'Gold! GOLD! Produziert Reichtum!',
+                unlockRegion: 5
+            },
+            aegiron: {
+                id: 'aegiron',
+                name: 'Aegiron',
+                icon: '🛡️',
+                baseProduction: 260000,
+                baseCost: 5100000000,
+                costMultiplier: 1.15,
+                description: 'Eiserner Verteidiger mit massiver Produktion.',
+                unlockRegion: 6
+            },
+            chronowl: {
+                id: 'chronowl',
+                name: 'Chronowl',
+                icon: '🦉',
+                baseProduction: 1600000,
+                baseCost: 75000000000,
+                costMultiplier: 1.15,
+                description: 'Weiser Zeitwächter. Sieht in die Zukunft.',
+                unlockRegion: 7
+            },
+            solaristo: {
+                id: 'solaristo',
+                name: 'Solaristo',
+                icon: '☀️',
+                baseProduction: 10000000,
+                baseCost: 1000000000000,
+                costMultiplier: 1.15,
+                description: 'Sonnenenergie in reinster Form!',
+                unlockRegion: 8
+            },
+            sporm: {
+                id: 'sporm',
+                name: 'Spörm',
+                icon: '🧬',
+                baseProduction: 65000000,
+                baseCost: 14000000000000,
+                costMultiplier: 1.15,
+                description: 'Mutationsgott. Erschafft alles neu.',
+                unlockRegion: 9
+            },
+            gremgold: {
+                id: 'gremgold',
+                name: 'Gremgold',
+                icon: '👑',
+                baseProduction: 430000000,
+                baseCost: 170000000000000,
+                costMultiplier: 1.15,
+                description: 'Legendärer Goldkönig!',
+                unlockRegion: 9
+            },
+            flora: {
+                id: 'flora',
+                name: 'Flora',
+                icon: '🌺',
+                baseProduction: 2900000000,
+                baseCost: 2100000000000000,
+                costMultiplier: 1.15,
+                description: 'Mythische Naturheiligerin.',
+                unlockRegion: 10
+            },
+            aika: {
+                id: 'aika',
+                name: 'Aika',
+                icon: '🌊',
+                baseProduction: 21000000000,
+                baseCost: 26000000000000000,
+                costMultiplier: 1.15,
+                description: 'Zeitklinge - das mächtigste Eggo!',
+                unlockRegion: 10
+            }
+        };
+
+        // ========================================
+        // REGIONS DATA
+        // ========================================
+
+        const REGIONS = [
+            {
+                id: 1,
+                name: 'Tal der goldenen Eier',
+                icon: '🌄',
+                description: 'Du wachst an einem fremden Strand auf, umgeben von goldenen Eiern. Ein zerzauster Professor steht über dir.',
+                fragment: 1,
+                unlockCost: 0,
+                story: 'talgoldenerEier'
+            },
+            {
+                id: 2,
+                name: 'Moosherz-Hain',
+                icon: '🌳',
+                description: 'Ein magischer Wald voller leuchtendem Moos. Die Luft vibriert vor Lebensenergie.',
+                fragment: 2,
+                unlockCost: 1000,
+                story: 'moosherzHain'
+            },
+            {
+                id: 3,
+                name: 'Kristallklippen',
+                icon: '💎',
+                description: 'Gigantische Kristalle ragen in den Himmel. Hier regiert die Gier.',
+                fragment: 3,
+                unlockCost: 50000,
+                story: 'kristallklippen'
+            },
+            {
+                id: 4,
+                name: 'Schattenmoor',
+                icon: '🌫️',
+                description: 'Nebel verschlingt die Wege. Deine Ängste werden lebendig.',
+                fragment: 4,
+                unlockCost: 500000,
+                story: 'schattenmoor'
+            },
+            {
+                id: 5,
+                name: 'Magmagrund',
+                icon: '🌋',
+                description: 'Glühende Lava fließt um dich herum. Hier tobt der Kampf um Freiheit.',
+                fragment: 5,
+                unlockCost: 10000000,
+                story: 'magmagrund'
+            },
+            {
+                id: 6,
+                name: 'Gefrorene Küste',
+                icon: '🧊',
+                description: 'Am Horizont siehst du deine Welt als Flimmern. Die Ice Wall pulsiert.',
+                fragment: 6,
+                unlockCost: 100000000,
+                story: 'gefrorenemKueste'
+            },
+            {
+                id: 7,
+                name: 'Chrono-Insel',
+                icon: '⏰',
+                description: 'Zeit fließt rückwärts und vorwärts gleichzeitig. Alles verschwimmt.',
+                fragment: 7,
+                unlockCost: 5000000000,
+                story: 'chronoInsel'
+            },
+            {
+                id: 8,
+                name: 'Himmelsarchipel',
+                icon: '☁️',
+                description: 'Schwebende Inseln im endlosen Blau. Hier leben die Würdigen.',
+                fragment: 8,
+                unlockCost: 50000000000,
+                story: 'himmelsarchipel'
+            },
+            {
+                id: 9,
+                name: 'Mutationszone',
+                icon: '🧬',
+                description: 'Realität bricht auseinander. Hier ist alles möglich - und nichts sicher.',
+                fragment: 9,
+                unlockCost: 1000000000000,
+                story: 'mutationszone'
+            },
+            {
+                id: 10,
+                name: 'Hauptstadt Eggaria',
+                icon: '🏛️',
+                description: 'Das Zentrum der Welt. Hier wartet die finale Wahrheit.',
+                fragment: 10,
+                unlockCost: 100000000000000,
+                story: 'hauptstadt'
+            }
+        ];
+
+        // ========================================
+        // STORY CONTENT
+        // ========================================
+
+        const STORIES = {
+            intro: {
+                title: 'Willkommen in Eggaria',
+                text: `Du öffnest langsam die Augen. Warmes Licht. Sanftes Rauschen von Wellen.
+
+                Moment... Wellen? Du warst doch auf einer Expedition. Antarktis. Eis so weit das Auge reicht. Aber jetzt?
+
+                Du liegst auf warmem Sand. Um dich herum liegen RIESIGE goldene Eier. Sie pulsieren leicht, als würden sie... atmen?
+
+                Eine Gestalt beugt sich über dich. Wilde graue Haare, eine zerbrochene Brille, ein Notizblock voller Skizzen.
+
+                "Oh. Ein Neuer. Hm. Herzschlag normal. Pupillen reagieren. Die Ice Wall hat sich also wieder jemanden geschnappt..."
+
+                Er hilft dir auf.
+
+                "Willkommen hinter der Eiswall, Fremder. Willkommen in Eggaria."`,
+                next: 'professor'
+            },
+            professor: {
+                title: 'Professor Aurin',
+                text: `Der Mann stellt sich als Professor Aurin vor. Er war früher ein renommierter Forscher - bis alle dachten, er sei verrückt.
+
+                "Die Ice Wall", beginnt er, während er dich zu einer improvisierten Stadt führt, "ist keine natürliche Formation. Sie ist ein Tor. Oder... war eines."
+
+                Er zeigt auf den Horizont. Du siehst schimmerndes Eis, das nicht natürlich aussieht. Zu perfekt. Zu symmetrisch.
+
+                "Hinter dieser Wand lag Eggaria - eine komplette, verborgene Welt. Mit eigenen Gesetzen. Eigener Magie. Und den Eggos."
+
+                Als ob auf Kommando hüpft ein kleines, blaues Wesen vorbei. Es sieht dich an, kichert, und verschwindet hinter einem Felsen.
+
+                "Eggos", wiederholt Aurin. "Lebewesen aus goldenen Eiern geboren. Manche sagen, sie sind die Seele dieser Welt."`,
+                next: 'urei'
+            },
+            urei: {
+                title: 'Das Urei',
+                text: `Aurin führt dich zum Zentrum der Stadt. Dort, auf einem alten Altar, schwebt ein zerbrochenes... Ei? Nein. Fragmentschalen. Zehn Stück.
+
+                "Das Urei von Eggaria", flüstert er ehrfürchtig. "Das Herz dieser Welt. Es war einst ein einziges, gigantisches goldenes Ei."
+
+                Er deutet auf alte Wandmalereien. Sie zeigen ein leuchtendes Ei, umgeben von tanzenden Eggos. Dann... Dunkelheit. Gierige Hände. Ein Riss.
+
+                "Eindringlinge wollten seine Macht. Sie wollten die Ice Wall öffnen. Das Ei stehlen. Aber das Urei wehrte sich."
+
+                "Es zerbrach in zehn Fragmente. Jedes Fragment fiel in eine andere Region Eggarias. Und jede Region... veränderte sich."
+
+                Aurin sieht dich an. Seine Augen funkeln.
+
+                "Seit dem Tag suche ich die Fragmente. Allein. Erfolglos. Aber du..." Er lächelt. "Du bist frisch. Noch nicht zynisch. Vielleicht... schaffst du es."`,
+                next: 'quest1'
+            },
+            quest1: {
+                title: 'Deine Aufgabe',
+                text: `"Hör zu", sagt Aurin ernst. "Ich kann das nicht für dich tun. Aber ich kann dir helfen."
+
+                Er gibt dir einen alten, abgenutzten Beutel.
+
+                "Sammle Schalen. Das ist unsere Währung hier. Aus Schalen schlüpfen Eggos. Und Eggos... sie helfen dir."
+
+                Du schaust verwirrt auf den Beutel. Aurin lacht.
+
+                "Fang klein an. Siehst du das goldene Ei dort?" Er zeigt auf ein besonders großes, leuchtendes Ei am Strand. "Das ist das Zentrale Ei. Niemand weiß, woher es kommt. Aber wenn du es... aktivierst... gibt es Schalen."
+
+                Er zwinkert.
+
+                "Versuch's. Klick es an. Berühr es. Spür die Energie."
+
+                Du näherst dich dem Ei. Deine Hand zittert leicht. Als du es berührst...
+
+                PULSIERT ES.
+
+                Und in deinem Beutel erscheint eine Schale.`,
+                choices: [
+                    { text: 'Weitermachen! Ich will mehr wissen!', action: 'continueStory' }
+                ]
+            }
+        };
+
+        // ========================================
+        // INITIALIZATION
+        // ========================================
+
+        window.onload = function() {
+            loadGame();
+            initializeGame();
+            startGameLoop();
+            updateUI();
+
+            // Show intro
+            if (gameState.storyProgress === 0) {
+                showStory('intro');
+            }
+        };
+
+        function initializeGame() {
+            renderEggoShop();
+            renderQuests();
+            renderRegions();
+            renderUpgrades();
+            renderAchievements();
+        }
+
+        function startGameLoop() {
+            // Main game loop - 100ms tick
+            setInterval(() => {
+                gameState.playTime += 0.1;
+
+                // Calculate passive production
+                calculateProduction();
+
+                // Add passive shells
+                gameState.shells += gameState.shellsPerSecond * 0.1;
+                gameState.totalShellsEarned += gameState.shellsPerSecond * 0.1;
+
+                // Update UI
+                updateUI();
+
+                // Check quests
+                checkQuests();
+
+                // Check achievements
+                checkAchievements();
+            }, 100);
+
+            // Auto-save every 10 seconds
+            setInterval(saveGame, 10000);
+        }
+
+        // ========================================
+        // CLICKING
+        // ========================================
+
+        function clickEgg() {
+            const power = calculateClickPower();
+            gameState.shells += power;
+            gameState.totalShellsEarned += power;
+            gameState.totalClicks++;
+
+            // Visual feedback
+            createClickParticle(power);
+
+            // Play sound (placeholder)
+            playSound('click');
+
+            updateUI();
+        }
+
+        function calculateClickPower() {
+            let power = gameState.clickPower;
+
+            // Prestige bonus
+            power *= (1 + gameState.prestigeBonus);
+
+            // Upgrades
+            if (gameState.upgrades.clickPower1) power *= 2;
+            if (gameState.upgrades.clickPower2) power *= 5;
+            if (gameState.upgrades.clickPower3) power *= 10;
+
+            return Math.floor(power);
+        }
+
+        function createClickParticle(value) {
+            const egg = document.getElementById('goldenEgg');
+            const particle = document.createElement('div');
+            particle.className = 'click-particle';
+            particle.textContent = '+' + formatNumber(value);
+            particle.style.left = (Math.random() * 300) + 'px';
+            particle.style.top = (150 + Math.random() * 100) + 'px';
+            egg.appendChild(particle);
+
+            setTimeout(() => particle.remove(), 1500);
+        }
+
+        // ========================================
+        // PRODUCTION
+        // ========================================
+
+        function calculateProduction() {
+            let total = 0;
+
+            for (let eggoId in gameState.eggos) {
+                const count = gameState.eggos[eggoId];
+                const eggoData = EGGOS_DATA[eggoId];
+
+                if (eggoData && count > 0) {
+                    total += eggoData.baseProduction * count;
+                }
+            }
+
+            // Prestige bonus
+            total *= (1 + gameState.prestigeBonus);
+
+            // Upgrades
+            if (gameState.upgrades.production1) total *= 2;
+            if (gameState.upgrades.production2) total *= 5;
+
+            gameState.shellsPerSecond = total;
+        }
+
+        // ========================================
+        // EGGO SHOP
+        // ========================================
+
+        function renderEggoShop() {
+            const shop = document.getElementById('eggoShop');
+            shop.innerHTML = '';
+
+            for (let eggoId in EGGOS_DATA) {
+                const eggo = EGGOS_DATA[eggoId];
+                const owned = gameState.eggos[eggoId] || 0;
+                const cost = calculateEggoCost(eggoId);
+                const affordable = gameState.shells >= cost;
+                const unlocked = gameState.unlockedRegions.includes(eggo.unlockRegion);
+
+                const item = document.createElement('div');
+                item.className = 'eggo-shop-item' +
+                                (affordable && unlocked ? ' affordable' : '') +
+                                (!unlocked ? ' locked' : '');
+
+                item.innerHTML = `
+                    <div class="eggo-info">
+                        <div class="eggo-name">
+                            <span class="eggo-icon">${eggo.icon}</span>
+                            ${eggo.name}
+                        </div>
+                        <div class="eggo-owned">Besitzt: ${owned}</div>
+                        <div class="eggo-production">+${formatNumber(eggo.baseProduction)}/s pro Eggo</div>
+                        <div style="font-size: 0.8em; opacity: 0.8; margin-top: 3px;">${eggo.description}</div>
+                    </div>
+                    <div class="eggo-cost">
+                        <div class="cost-value">${formatNumber(cost)}</div>
+                        <button class="buy-button" ${!affordable || !unlocked ? 'disabled' : ''}
+                                onclick="buyEggo('${eggoId}')">
+                            ${unlocked ? 'Kaufen' : 'Gesperrt'}
+                        </button>
+                    </div>
+                `;
+
+                shop.appendChild(item);
+            }
+        }
+
+        function calculateEggoCost(eggoId) {
+            const eggo = EGGOS_DATA[eggoId];
+            const owned = gameState.eggos[eggoId] || 0;
+            return Math.floor(eggo.baseCost * Math.pow(eggo.costMultiplier, owned));
+        }
+
+        function buyEggo(eggoId) {
+            const cost = calculateEggoCost(eggoId);
+
+            if (gameState.shells >= cost) {
+                gameState.shells -= cost;
+                gameState.eggos[eggoId] = (gameState.eggos[eggoId] || 0) + 1;
+
+                showNotification(`${EGGOS_DATA[eggoId].icon} ${EGGOS_DATA[eggoId].name} gekauft!`);
+                playSound('buy');
+
+                renderEggoShop();
+                updateUI();
+            }
+        }
+
+        // ========================================
+        // QUESTS
+        // ========================================
+
+        function renderQuests() {
+            const questList = document.getElementById('questList');
+            questList.innerHTML = '';
+
+            // Generate dynamic quests based on progress
+            const activeQuests = generateQuests();
+
+            activeQuests.forEach(quest => {
+                const progress = calculateQuestProgress(quest);
+                const completed = progress >= 1;
+
+                const item = document.createElement('div');
+                item.className = 'quest-item' + (completed ? ' completed' : '');
+
+                item.innerHTML = `
+                    <div class="quest-title">${quest.title}</div>
+                    <div class="quest-description">${quest.description}</div>
+                    <div class="quest-progress">
+                        <div class="quest-progress-fill" style="width: ${progress * 100}%">
+                            ${Math.floor(progress * 100)}%
+                        </div>
+                    </div>
+                    <div class="quest-reward">🎁 ${quest.reward}</div>
+                    ${completed && !gameState.completedQuests.includes(quest.id) ?
+                        `<button class="quest-claim-btn" onclick="claimQuest('${quest.id}')">Belohnung abholen!</button>` : ''}
+                `;
+
+                questList.appendChild(item);
+            });
+        }
+
+        function generateQuests() {
+            return [
+                {
+                    id: 'click100',
+                    title: 'Erste Schritte',
+                    description: 'Klicke 100 mal auf das goldene Ei',
+                    requirement: { type: 'clicks', value: 100 },
+                    reward: '100 Schalen'
+                },
+                {
+                    id: 'shells1000',
+                    title: 'Sammler',
+                    description: 'Sammle insgesamt 1.000 Schalen',
+                    requirement: { type: 'totalShells', value: 1000 },
+                    reward: '500 Schalen'
+                },
+                {
+                    id: 'buyEggo10',
+                    title: 'Eggo-Freund',
+                    description: 'Kaufe 10 beliebige Eggos',
+                    requirement: { type: 'totalEggos', value: 10 },
+                    reward: 'Upgrade: +100% Click Power'
+                },
+                {
+                    id: 'region2',
+                    title: 'In den Wald',
+                    description: 'Schalte den Moosherz-Hain frei',
+                    requirement: { type: 'region', value: 2 },
+                    reward: 'Fragment #2'
+                }
+            ];
+        }
+
+        function calculateQuestProgress(quest) {
+            const req = quest.requirement;
+
+            switch(req.type) {
+                case 'clicks':
+                    return Math.min(gameState.totalClicks / req.value, 1);
+                case 'totalShells':
+                    return Math.min(gameState.totalShellsEarned / req.value, 1);
+                case 'totalEggos':
+                    const total = Object.values(gameState.eggos).reduce((a, b) => a + b, 0);
+                    return Math.min(total / req.value, 1);
+                case 'region':
+                    return gameState.unlockedRegions.includes(req.value) ? 1 : 0;
+                default:
+                    return 0;
+            }
+        }
+
+        function checkQuests() {
+            // Auto-check quest completion
+            const quests = generateQuests();
+            quests.forEach(quest => {
+                if (calculateQuestProgress(quest) >= 1 && !gameState.completedQuests.includes(quest.id)) {
+                    renderQuests();
+                }
+            });
+        }
+
+        function claimQuest(questId) {
+            gameState.completedQuests.push(questId);
+
+            // Give rewards (simplified)
+            const quest = generateQuests().find(q => q.id === questId);
+            showNotification(`Quest abgeschlossen! ${quest.reward}`);
+
+            // Add rewards based on quest
+            if (questId === 'click100') gameState.shells += 100;
+            if (questId === 'shells1000') gameState.shells += 500;
+            if (questId === 'buyEggo10') gameState.upgrades.clickPower1 = true;
+
+            renderQuests();
+            updateUI();
+        }
+
+        // ========================================
+        // REGIONS
+        // ========================================
+
+        function renderRegions() {
+            const grid = document.getElementById('regionGrid');
+            grid.innerHTML = '';
+
+            REGIONS.forEach(region => {
+                const unlocked = gameState.unlockedRegions.includes(region.id);
+                const current = gameState.currentRegion === region.id;
+                const canUnlock = gameState.shells >= region.unlockCost;
+                const completed = gameState.fragmentsCollected >= region.fragment;
+
+                const card = document.createElement('div');
+                card.className = 'region-card' +
+                                (unlocked ? '' : ' locked') +
+                                (current ? ' current' : '') +
+                                (completed ? ' completed' : '');
+
+                card.innerHTML = `
+                    <div class="region-icon">${region.icon}</div>
+                    <div class="region-name">${region.name}</div>
+                    <div class="region-fragment">Fragment #${region.fragment}</div>
+                    ${!unlocked ? `<div style="margin-top: 10px; color: #f00;">Kosten: ${formatNumber(region.unlockCost)}</div>` : ''}
+                    ${completed ? '<div style="color: #0f0; margin-top: 5px;">✓ Abgeschlossen</div>' : ''}
+                `;
+
+                if (!unlocked && canUnlock) {
+                    card.onclick = () => unlockRegion(region.id);
+                } else if (unlocked) {
+                    card.onclick = () => showRegionStory(region.id);
+                }
+
+                grid.appendChild(card);
+            });
+        }
+
+        function unlockRegion(regionId) {
+            const region = REGIONS.find(r => r.id === regionId);
+
+            if (gameState.shells >= region.unlockCost) {
+                gameState.shells -= region.unlockCost;
+                gameState.unlockedRegions.push(regionId);
+                gameState.currentRegion = regionId;
+
+                showNotification(`🗺️ ${region.name} freigeschaltet!`);
+                showRegionStory(regionId);
+
+                renderRegions();
+                updateUI();
+            }
+        }
+
+        function showRegionStory(regionId) {
+            const region = REGIONS.find(r => r.id === regionId);
+
+            showModal(`
+                <h2>${region.icon} ${region.name}</h2>
+                <p style="line-height: 1.8; margin: 20px 0;">${region.description}</p>
+                <button onclick="closeModal()" style="width: 100%; padding: 15px; background: linear-gradient(135deg, #667eea, #764ba2); border: none; border-radius: 10px; color: white; font-weight: bold; cursor: pointer;">Weiter</button>
+            `);
+
+            // Grant fragment
+            if (gameState.fragmentsCollected < region.fragment) {
+                gameState.fragmentsCollected = region.fragment;
+                updateFragments();
+            }
+        }
+
+        // ========================================
+        // UPGRADES
+        // ========================================
+
+        function renderUpgrades() {
+            const grid = document.getElementById('upgradeGrid');
+            grid.innerHTML = '';
+
+            const upgrades = [
+                { id: 'clickPower1', name: 'Stärkere Finger', cost: 100, desc: 'Click Power x2' },
+                { id: 'clickPower2', name: 'Mega-Klicks', cost: 5000, desc: 'Click Power x5' },
+                { id: 'clickPower3', name: 'Ultra-Klicks', cost: 500000, desc: 'Click Power x10' },
+                { id: 'production1', name: 'Eggo-Boost', cost: 1000, desc: 'Produktion x2' },
+                { id: 'production2', name: 'Mega-Boost', cost: 100000, desc: 'Produktion x5' },
+            ];
+
+            upgrades.forEach(upgrade => {
+                const owned = gameState.upgrades[upgrade.id];
+                const affordable = gameState.shells >= upgrade.cost;
+
+                const card = document.createElement('div');
+                card.className = 'upgrade-card' + (owned ? ' purchased' : '');
+
+                card.innerHTML = `
+                    <div class="upgrade-title">${upgrade.name}</div>
+                    <div class="upgrade-desc">${upgrade.desc}</div>
+                    <div style="margin-top: 10px; color: #ffd700; font-weight: bold;">${formatNumber(upgrade.cost)} Schalen</div>
+                    ${owned ? '<div style="margin-top: 5px; color: #0f0;">✓ Gekauft</div>' : ''}
+                `;
+
+                if (!owned && affordable) {
+                    card.onclick = () => buyUpgrade(upgrade.id, upgrade.cost);
+                }
+
+                grid.appendChild(card);
+            });
+        }
+
+        function buyUpgrade(upgradeId, cost) {
+            if (gameState.shells >= cost && !gameState.upgrades[upgradeId]) {
+                gameState.shells -= cost;
+                gameState.upgrades[upgradeId] = true;
+
+                showNotification(`⬆️ Upgrade gekauft!`);
+                renderUpgrades();
+                updateUI();
+            }
+        }
+
+        // ========================================
+        // ACHIEVEMENTS
+        // ========================================
+
+        function renderAchievements() {
+            const list = document.getElementById('achievementList');
+            list.innerHTML = '';
+
+            const achievements = [
+                { id: 'click1000', icon: '👆', name: 'Klick-Meister', desc: 'Klicke 1.000 mal', check: () => gameState.totalClicks >= 1000 },
+                { id: 'shells1M', icon: '💰', name: 'Millionär', desc: 'Sammle 1 Million Schalen', check: () => gameState.totalShellsEarned >= 1000000 },
+                { id: 'allRegions', icon: '🗺️', name: 'Weltenbummler', desc: 'Schalte alle Regionen frei', check: () => gameState.unlockedRegions.length === 10 },
+                { id: 'allFragments', icon: '💎', name: 'Fragmentsammler', desc: 'Sammle alle 10 Fragmente', check: () => gameState.fragmentsCollected === 10 },
+            ];
+
+            achievements.forEach(ach => {
+                const unlocked = gameState.achievements[ach.id] || ach.check();
+
+                const item = document.createElement('div');
+                item.className = 'achievement-item' + (unlocked ? ' unlocked' : '');
+
+                item.innerHTML = `
+                    <div class="achievement-icon">${ach.icon}</div>
+                    <div class="achievement-info">
+                        <div class="achievement-name">${ach.name}</div>
+                        <div class="achievement-desc">${ach.desc}</div>
+                    </div>
+                    ${unlocked ? '<div style="color: #0f0; font-weight: bold;">✓</div>' : ''}
+                `;
+
+                list.appendChild(item);
+            });
+        }
+
+        function checkAchievements() {
+            // Auto-check and grant achievements
+        }
+
+        // ========================================
+        // PRESTIGE
+        // ========================================
+
+        function doPrestige() {
+            if (gameState.fragmentsCollected < 3) {
+                showNotification('Du brauchst mindestens 3 Fragmente um zu prestigieren!');
+                return;
+            }
+
+            if (!confirm('Wirklich prestigieren? Du verlierst fast alles!')) {
+                return;
+            }
+
+            // Calculate prestige bonus
+            const newBonus = Math.floor(gameState.totalShellsEarned / 1000000) * 0.01; // 1% per million shells earned
+
+            // Reset
+            gameState.shells = 0;
+            gameState.shellsPerSecond = 0;
+            gameState.eggos = {};
+            gameState.upgrades = {};
+            gameState.totalClicks = 0;
+            gameState.totalShellsEarned = 0;
+
+            // Keep prestige progress
+            gameState.prestigeLevel++;
+            gameState.prestigeBonus += newBonus;
+
+            showNotification(`✨ Prestige ${gameState.prestigeLevel}! Bonus: +${(newBonus * 100).toFixed(1)}%`);
+
+            renderEggoShop();
+            renderUpgrades();
+            updateUI();
+        }
+
+        // ========================================
+        // STORY
+        // ========================================
+
+        function showStory(storyId) {
+            const story = STORIES[storyId];
+            if (!story) return;
+
+            const container = document.getElementById('storyContainer');
+
+            let html = `
+                <div class="story-content">
+                    <div class="story-title">${story.title}</div>
+                    <div class="story-text">${story.text.replace(/\n/g, '<br><br>')}</div>
+            `;
+
+            if (story.choices) {
+                story.choices.forEach(choice => {
+                    html += `<div class="story-choice" onclick="handleStoryChoice('${choice.action}')">${choice.text}</div>`;
+                });
+            } else if (story.next) {
+                html += `<div class="story-choice" onclick="showStory('${story.next}')">Weiter...</div>`;
+            }
+
+            html += `</div>`;
+            container.innerHTML = html;
+
+            gameState.storyProgress++;
+        }
+
+        function handleStoryChoice(action) {
+            if (action === 'continueStory') {
+                showNotification('Die Reise beginnt...');
+                switchTab('home');
+            }
+        }
+
+        // ========================================
+        // UI UPDATE
+        // ========================================
+
+        function updateUI() {
+            document.getElementById('shellsDisplay').textContent = formatNumber(gameState.shells);
+            document.getElementById('eccoinsDisplay').textContent = formatNumber(gameState.eccoins);
+            document.getElementById('shellsPerSec').textContent = formatNumber(gameState.shellsPerSecond);
+            document.getElementById('fragmentsDisplay').textContent = `${gameState.fragmentsCollected}/10`;
+
+            const totalEggos = Object.values(gameState.eggos).reduce((a, b) => a + b, 0);
+            document.getElementById('eggoCountDisplay').textContent = totalEggos;
+
+            document.getElementById('prestigeDisplay').textContent = gameState.prestigeLevel;
+            document.getElementById('clickPowerDisplay').textContent = formatNumber(calculateClickPower());
+            document.getElementById('prestigeBonusDisplay').textContent = (gameState.prestigeBonus * 100).toFixed(1);
+        }
+
+        function updateFragments() {
+            for (let i = 1; i <= 10; i++) {
+                const fragment = document.querySelector(`.fragment[data-fragment="${i}"]`);
+                if (i <= gameState.fragmentsCollected) {
+                    fragment.classList.add('obtained');
+                }
+            }
+        }
+
+        // ========================================
+        // TABS
+        // ========================================
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById('tab-' + tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // ========================================
+        // UTILITIES
+        // ========================================
+
+        function formatNumber(num) {
+            if (num < 1000) return Math.floor(num);
+            if (num < 1000000) return (num / 1000).toFixed(1) + 'K';
+            if (num < 1000000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num < 1000000000000) return (num / 1000000000).toFixed(1) + 'B';
+            return (num / 1000000000000).toFixed(1) + 'T';
+        }
+
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 4000);
+        }
+
+        function showModal(content) {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <span class="close-modal" onclick="closeModal()">×</span>
+                    ${content}
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(m => m.remove());
+        }
+
+        function playSound(soundId) {
+            // Placeholder for sound effects
+        }
+
+        // ========================================
+        // SAVE/LOAD
+        // ========================================
+
+        function saveGame() {
+            localStorage.setItem('eggaria_idle_save', JSON.stringify(gameState));
+        }
+
+        function loadGame() {
+            const saved = localStorage.getItem('eggaria_idle_save');
+            if (saved) {
+                try {
+                    const loaded = JSON.parse(saved);
+                    gameState = { ...gameState, ...loaded };
+                    updateFragments();
+                } catch (e) {
+                    console.error('Save load error:', e);
+                }
+            }
+        }
+
+        // Auto-save on close
+        window.addEventListener('beforeunload', saveGame);
+    </script>
+</body>
+</html>
