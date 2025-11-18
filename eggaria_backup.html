@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EGGARIA - Complete Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            text-shadow: 0 0 20px rgba(255,215,0,0.8);
+            margin-bottom: 10px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0,0,0,0.5);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 20px;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: rgba(0,0,0,0.4);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .panel h2 {
+            margin-bottom: 15px;
+            color: #ffd700;
+            border-bottom: 2px solid #ffd700;
+            padding-bottom: 10px;
+        }
+
+        .golden-egg {
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .golden-egg:active {
+            transform: scale(0.95);
+        }
+
+        .egg-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 30px rgba(255,215,0,0.8));
+        }
+
+        .click-number {
+            position: absolute;
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 24px;
+            pointer-events: none;
+            animation: floatUp 1s forwards;
+        }
+
+        @keyframes floatUp {
+            to {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .eggo-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            border: 2px solid rgba(255,215,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .eggo-card:hover {
+            transform: translateY(-5px);
+            border-color: #ffd700;
+            box-shadow: 0 5px 20px rgba(255,215,0,0.5);
+        }
+
+        .eggo-card.selected {
+            border-color: #00ff00;
+            box-shadow: 0 0 20px rgba(0,255,0,0.5);
+        }
+
+        .eggo-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 10px;
+            background: radial-gradient(circle, rgba(255,215,0,0.3), transparent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .eggo-name {
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .eggo-level {
+            color: #ffd700;
+            font-size: 0.9em;
+        }
+
+        .eggo-hp {
+            background: rgba(255,0,0,0.3);
+            border-radius: 10px;
+            height: 8px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .eggo-hp-fill {
+            background: linear-gradient(90deg, #ff0000, #ff6600);
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        .rarity-COM { border-color: #888; }
+        .rarity-UNC { border-color: #0f0; }
+        .rarity-RAR { border-color: #0af; }
+        .rarity-EPIC { border-color: #a0f; }
+        .rarity-LEG { border-color: #f80; }
+        .rarity-MYTH { border-color: #f0f; }
+
+        .battle-area {
+            background: linear-gradient(180deg, rgba(0,0,0,0.6), rgba(50,0,0,0.4));
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        .battle-teams {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .battle-team {
+            background: rgba(0,0,0,0.4);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .battle-eggo {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 10px;
+            margin: 5px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .battle-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+        }
+
+        .btn-red {
+            background: linear-gradient(135deg, #eb3349, #f45c43);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+            color: #000;
+        }
+
+        .ability-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .ability-btn {
+            background: rgba(0,100,200,0.6);
+            border: 2px solid #0af;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ability-btn:hover {
+            background: rgba(0,150,255,0.8);
+            transform: scale(1.05);
+        }
+
+        .ability-cost {
+            color: #ffd700;
+            font-size: 0.9em;
+        }
+
+        .battle-log {
+            background: rgba(0,0,0,0.6);
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+            font-family: monospace;
+        }
+
+        .log-entry {
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .crystals-display {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 1.5em;
+            color: #0ff;
+        }
+
+        .story-panel {
+            background: linear-gradient(135deg, rgba(0,0,0,0.8), rgba(50,0,50,0.6));
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .story-text {
+            line-height: 1.8;
+            margin: 15px 0;
+        }
+
+        .region-select {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .region-card {
+            background: rgba(0,0,0,0.5);
+            border: 2px solid #888;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .region-card:hover {
+            transform: scale(1.05);
+            border-color: #ffd700;
+        }
+
+        .region-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .region-card.completed {
+            border-color: #0f0;
+        }
+
+        .fragment-display {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .fragment {
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #ffd700, #ff8800);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(255,215,0,0.6);
+        }
+
+        .fragment.locked {
+            background: #333;
+            box-shadow: none;
+        }
+
+        .collection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .breeding-area {
+            background: rgba(100,50,150,0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .breeding-slots {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .breeding-slot {
+            width: 120px;
+            height: 120px;
+            border: 3px dashed #ffd700;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .breeding-slot:hover {
+            background: rgba(255,215,0,0.2);
+            transform: scale(1.05);
+        }
+
+        .breeding-slot.filled {
+            border-style: solid;
+            background: rgba(0,255,0,0.2);
+        }
+
+        .tab-navigation {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: rgba(0,0,0,0.5);
+            border: 2px solid #666;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: #ffd700;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .progress-bar {
+            background: rgba(0,0,0,0.5);
+            border-radius: 10px;
+            height: 25px;
+            margin: 10px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.9);
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            padding: 15px 25px;
+            color: #ffd700;
+            font-weight: bold;
+            z-index: 1000;
+            animation: slideIn 0.5s, slideOut 0.5s 2.5s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .stat-cell {
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            margin: 2px;
+            font-weight: bold;
+        }
+
+        .type-NEUTRAL { background: #888; }
+        .type-NATUR { background: #0a0; }
+        .type-FEUER { background: #f40; }
+        .type-WASSER { background: #08f; }
+        .type-ELEKTRO { background: #ff0; color: #000; }
+        .type-GESTEIN { background: #a50; }
+        .type-DUNKEL { background: #505; }
+        .type-HIMMEL { background: #0cf; }
+        .type-SCHLEIM { background: #a0a; }
+        .type-ZEIT { background: #f0f; }
+        .type-MUTATION { background: #f08; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>⚡ EGGARIA ⚡</h1>
+            <p>Beyond the Ice Wall</p>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="shellsDisplay">0</div>
+                <div>Schalen</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="eccoinsDisplay">0</div>
+                <div>ECcoins</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="fragmentsDisplay">0/10</div>
+                <div>Fragmente</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="eggoCountDisplay">0</div>
+                <div>Eggos</div>
+            </div>
+        </div>
+
+        <div class="tab-navigation">
+            <button class="tab-btn active" onclick="switchTab('home')">🏠 Hub</button>
+            <button class="tab-btn" onclick="switchTab('collection')">📚 Sammlung</button>
+            <button class="tab-btn" onclick="switchTab('battle')">⚔️ Kampf</button>
+            <button class="tab-btn" onclick="switchTab('breeding')">🧬 Zucht</button>
+            <button class="tab-btn" onclick="switchTab('story')">📖 Story</button>
+            <button class="tab-btn" onclick="switchTab('team')">👥 Team</button>
+        </div>
+
+        <!-- HOME TAB -->
+        <div id="tab-home" class="tab-content">
+            <div class="main-content">
+                <div class="panel">
+                    <h2>🎯 Aktive Quests</h2>
+                    <div id="questList"></div>
+                </div>
+
+                <div class="panel">
+                    <h2>Das Goldene Ei</h2>
+                    <div class="golden-egg" onclick="clickEgg()">
+                        <svg class="egg-svg" viewBox="0 0 200 300">
+                            <defs>
+                                <radialGradient id="eggGrad">
+                                    <stop offset="0%" style="stop-color:#ffd700;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#ff8800;stop-opacity:1" />
+                                </radialGradient>
+                            </defs>
+                            <ellipse cx="100" cy="150" rx="80" ry="120" fill="url(#eggGrad)" />
+                        </svg>
+                    </div>
+                    <div style="text-align: center;">
+                        <div>Klicke auf das Ei!</div>
+                        <div style="color: #ffd700; font-size: 1.2em; margin-top: 10px;">
+                            +<span id="clickPower">1</span> pro Klick
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>⚡ Schnellaktionen</h2>
+                    <button class="btn-green" onclick="openGacha()">🥚 Ei öffnen (100 Schalen)</button>
+                    <button class="btn-gold" onclick="switchTab('battle')" style="margin-top: 10px;">⚔️ Kampf starten</button>
+                    <button onclick="saveGame()" style="margin-top: 10px;">💾 Spiel speichern</button>
+                </div>
+            </div>
+
+            <div class="fragment-display">
+                <div class="fragment locked">1</div>
+                <div class="fragment locked">2</div>
+                <div class="fragment locked">3</div>
+                <div class="fragment locked">4</div>
+                <div class="fragment locked">5</div>
+                <div class="fragment locked">6</div>
+                <div class="fragment locked">7</div>
+                <div class="fragment locked">8</div>
+                <div class="fragment locked">9</div>
+                <div class="fragment locked">10</div>
+            </div>
+        </div>
+
+        <!-- COLLECTION TAB -->
+        <div id="tab-collection" class="tab-content hidden">
+            <div class="panel">
+                <h2>📚 Deine Eggo-Sammlung</h2>
+                <div style="margin: 15px 0;">
+                    <input type="text" id="searchEggos" placeholder="Suche Eggos..." style="width: 100%; padding: 10px; border-radius: 8px; border: 2px solid #667eea;">
+                </div>
+                <div class="collection-grid scrollbar-custom" id="collectionGrid"></div>
+            </div>
+        </div>
+
+        <!-- BATTLE TAB -->
+        <div id="tab-battle" class="tab-content hidden">
+            <div class="panel">
+                <h2>⚔️ Kampf-Arena</h2>
+
+                <div class="battle-controls">
+                    <button class="btn-green" onclick="startBattle()">Kampf starten</button>
+                    <button class="btn-red" onclick="endBattle()">Kampf beenden</button>
+                    <button onclick="autoSelectTeam()">Auto Team</button>
+                </div>
+
+                <div class="crystals-display">
+                    💎 Kristalle: <span id="playerCrystals">4</span> | Gegner: <span id="enemyCrystals">4</span>
+                </div>
+
+                <div class="battle-area" id="battleArea">
+                    <div class="battle-teams">
+                        <div class="battle-team">
+                            <h3>Dein Team</h3>
+                            <div id="playerTeamBattle"></div>
+                        </div>
+                        <div class="battle-team">
+                            <h3>Gegner Team</h3>
+                            <div id="enemyTeamBattle"></div>
+                        </div>
+                    </div>
+
+                    <div id="abilitySelector" class="ability-selector hidden"></div>
+
+                    <div class="battle-log scrollbar-custom" id="battleLog"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BREEDING TAB -->
+        <div id="tab-breeding" class="tab-content hidden">
+            <div class="panel">
+                <h2>🧬 Zucht-Labor</h2>
+                <div class="breeding-area">
+                    <h3 style="text-align: center;">Wähle zwei Eggos zum Züchten</h3>
+                    <div class="breeding-slots">
+                        <div class="breeding-slot" id="breedSlot1" onclick="selectBreedingSlot(1)">
+                            <span style="font-size: 2em;">+</span>
+                        </div>
+                        <div style="display: flex; align-items: center; font-size: 2em;">❤️</div>
+                        <div class="breeding-slot" id="breedSlot2" onclick="selectBreedingSlot(2)">
+                            <span style="font-size: 2em;">+</span>
+                        </div>
+                    </div>
+                    <div style="text-align: center; margin: 20px 0;">
+                        <button class="btn-gold" onclick="startBreeding()">🥚 Züchten (500 Schalen)</button>
+                    </div>
+                    <div id="breedingResult" style="text-align: center; margin-top: 20px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STORY TAB -->
+        <div id="tab-story" class="tab-content hidden">
+            <div class="panel">
+                <h2>📖 Die Geschichte von Eggaria</h2>
+                <div class="story-panel" id="storyContent">
+                    <h3>Willkommen in Eggaria</h3>
+                    <div class="story-text">
+                        Du wachst an einem fremden Strand auf. Um dich herum liegen riesige goldene Eier.
+                        Ein zerzauster Professor beugt sich über dich: "Willkommen hinter der Ice Wall, Fremder."
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px;">🗺️ Regionen</h3>
+                <div class="region-select" id="regionSelect"></div>
+            </div>
+        </div>
+
+        <!-- TEAM TAB -->
+        <div id="tab-team" class="tab-content hidden">
+            <div class="panel">
+                <h2>👥 Dein Kampf-Team</h2>
+                <p>Wähle bis zu 3 Eggos für dein Kampf-Team</p>
+                <div class="team-grid" id="teamSelection"></div>
+                <button onclick="confirmTeam()" style="margin-top: 20px; width: 100%;">Team bestätigen</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // GAME DATA - ALL 46 EGGOS
+        // ========================================
+
+        const EGGOS_DATA = [
+            {id:1, name:"Pobbly", rarity:"COM", types:["SCHLEIM"], role:"balanced", icon:"🥚",
+             stats:{hp:300,atk:20,def:20,spd:15,fok:15}, growth:0.04,
+             ability:{name:"Schalenstoß",cost:3,power:65,target:"single",effect:"20% DEF-20% 2R"}},
+
+            {id:2, name:"Pobshow", rarity:"MYTH", types:["SCHLEIM","MUTATION"], role:"attacker", icon:"🎭",
+             stats:{hp:400,atk:48,def:24,spd:24,fok:24}, growth:0.065,
+             ability:{name:"Mutationswoge",cost:5,power:85,target:"single",effect:"30% random debuff"}},
+
+            {id:3, name:"Glimmu", rarity:"COM", types:["ELEKTRO"], role:"speedster", icon:"⚡",
+             stats:{hp:250,atk:20,def:15,spd:25,fok:15}, growth:0.04,
+             ability:{name:"Funkenzwick",cost:3,power:60,target:"single",effect:"25% Paralyse"}},
+
+            {id:4, name:"Gliffer", rarity:"MYTH", types:["ELEKTRO","MUTATION"], role:"attacker", icon:"⚡",
+             stats:{hp:400,atk:48,def:24,spd:24,fok:24}, growth:0.065,
+             ability:{name:"Blitzbruch",cost:5,power:85,target:"single",effect:"+30% wenn verlangsamt"}},
+
+            {id:5, name:"Rasier", rarity:"COM", types:["GESTEIN"], role:"attacker", icon:"🪨",
+             stats:{hp:250,atk:30,def:15,spd:15,fok:15}, growth:0.04,
+             ability:{name:"Klingenschnitt",cost:3,power:70,target:"single",effect:"20% Bleed"}},
+
+            {id:6, name:"Rasierditsch", rarity:"MYTH", types:["GESTEIN","MUTATION"], role:"attacker", icon:"🗡️",
+             stats:{hp:400,atk:48,def:24,spd:24,fok:24}, growth:0.065,
+             ability:{name:"Albtraum-Rasur",cost:5,power:90,target:"single",effect:"Crit wenn <50% HP"}},
+
+            {id:7, name:"Lumifell", rarity:"COM", types:["NATUR"], role:"support", icon:"✨",
+             stats:{hp:300,atk:15,def:20,spd:15,fok:20}, growth:0.04,
+             ability:{name:"Sanftes Leuchten",cost:3,power:0,target:"ally",effect:"Heal 25% + remove debuff"}},
+
+            {id:8, name:"Lumastar", rarity:"EPIC", types:["NATUR","HIMMEL"], role:"support", icon:"⭐",
+             stats:{hp:400,atk:20,def:27,spd:20,fok:28}, growth:0.055,
+             ability:{name:"Sternenbalsam",cost:4,power:0,target:"team",effect:"Heal all 15% + ATK+10%"}},
+
+            {id:9, name:"Randal", rarity:"COM", types:["NEUTRAL"], role:"tank", icon:"🐕",
+             stats:{hp:400,atk:15,def:25,spd:10,fok:10}, growth:0.04,
+             ability:{name:"Standhaft",cost:3,power:0,target:"self",effect:"DEF+40% 2R + Aggro"}},
+
+            {id:10, name:"Pykitty", rarity:"COM", types:["FEUER"], role:"speedster", icon:"🐱",
+             stats:{hp:250,atk:20,def:15,spd:25,fok:15}, growth:0.04,
+             ability:{name:"Flammenpirscher",cost:3,power:65,target:"single",effect:"30% Burn"}},
+
+            {id:11, name:"Krustein", rarity:"COM", types:["GESTEIN"], role:"tank", icon:"🛡️",
+             stats:{hp:400,atk:15,def:25,spd:10,fok:10}, growth:0.04,
+             ability:{name:"Harte Schale",cost:3,power:0,target:"self",effect:"Shield 20% HP 2R"}},
+
+            {id:12, name:"Morfrosch", rarity:"UNC", types:["WASSER","NATUR"], role:"balanced", icon:"🐸",
+             stats:{hp:330,atk:22,def:22,spd:16,fok:17}, growth:0.045,
+             ability:{name:"Moorwelle",cost:3,power:65,target:"single",effect:"20% Slow"}},
+
+            {id:13, name:"CandyCat", rarity:"COM", types:["NEUTRAL"], role:"support", icon:"🍬",
+             stats:{hp:300,atk:15,def:20,spd:15,fok:20}, growth:0.04,
+             ability:{name:"Zuckerschub",cost:3,power:0,target:"ally",effect:"ATK+25% 2R"}},
+
+            {id:14, name:"Chronowurm", rarity:"UNC", types:["ZEIT"], role:"caster", icon:"⏰",
+             stats:{hp:280,atk:16,def:16,spd:16,fok:34}, growth:0.045,
+             ability:{name:"Zeitbiss",cost:3,power:70,target:"single",effect:"30% delay turn"}},
+
+            {id:15, name:"Aurumander", rarity:"UNC", types:["FEUER"], role:"support", icon:"💰",
+             stats:{hp:330,atk:16,def:22,spd:16,fok:23}, growth:0.045,
+             ability:{name:"Goldglut",cost:3,power:60,target:"single",effect:"+20% loot"}},
+
+            {id:16, name:"Nachtschleich", rarity:"UNC", types:["DUNKEL"], role:"speedster", icon:"🌙",
+             stats:{hp:280,atk:22,def:16,spd:28,fok:16}, growth:0.045,
+             ability:{name:"Schattenhieb",cost:3,power:70,target:"single",effect:"+30% vs debuffed"}},
+
+            {id:17, name:"Aegiron", rarity:"RAR", types:["GESTEIN"], role:"tank", icon:"🛡️",
+             stats:{hp:480,atk:18,def:30,spd:12,fok:12}, growth:0.05,
+             ability:{name:"Eiserner Wall",cost:4,power:0,target:"team",effect:"Team DEF+20% 2R"}},
+
+            {id:18, name:"Trassy", rarity:"RAR", types:["DUNKEL"], role:"caster", icon:"👻",
+             stats:{hp:300,atk:18,def:18,spd:18,fok:36}, growth:0.05,
+             ability:{name:"Trash Talk",cost:4,power:65,target:"single",effect:"40% Confuse"}},
+
+            {id:19, name:"Psiphon", rarity:"RAR", types:["ZEIT"], role:"caster", icon:"🧠",
+             stats:{hp:300,atk:18,def:18,spd:18,fok:36}, growth:0.05,
+             ability:{name:"Gedankenriss",cost:4,power:70,target:"single",effect:"20% steal crystal"}},
+
+            {id:20, name:"Hypnofalter", rarity:"RAR", types:["DUNKEL","ZEIT"], role:"support", icon:"🦋",
+             stats:{hp:360,atk:18,def:24,spd:18,fok:24}, growth:0.05,
+             ability:{name:"Traumschleier",cost:4,power:0,target:"enemy",effect:"30% Sleep"}},
+
+            {id:21, name:"Prismad", rarity:"EPIC", types:["ZEIT"], role:"caster", icon:"💎",
+             stats:{hp:340,atk:20,def:20,spd:20,fok:41}, growth:0.055,
+             ability:{name:"Spektralstrahl",cost:4,power:80,target:"single",effect:"Ignore 25% DEF"}},
+
+            {id:22, name:"Chronowl", rarity:"EPIC", types:["ZEIT","HIMMEL"], role:"support", icon:"🦉",
+             stats:{hp:400,atk:20,def:27,spd:20,fok:28}, growth:0.055,
+             ability:{name:"Zeitwächter",cost:4,power:0,target:"team",effect:"Team SPD+20% 2R"}},
+
+            {id:23, name:"Vortexel", rarity:"EPIC", types:["MUTATION","ZEIT"], role:"caster", icon:"🌀",
+             stats:{hp:340,atk:20,def:20,spd:20,fok:41}, growth:0.055,
+             ability:{name:"Mutationswirbel",cost:5,power:75,target:"all",effect:"20% random debuff each"}},
+
+            {id:24, name:"Solaristo", rarity:"EPIC", types:["FEUER","HIMMEL"], role:"caster", icon:"☀️",
+             stats:{hp:340,atk:20,def:20,spd:20,fok:41}, growth:0.055,
+             ability:{name:"Sonnenkamm",cost:4,power:75,target:"all",effect:"20% Burn"}},
+
+            {id:25, name:"Dota-Chimäre 1", rarity:"LEG", types:["MUTATION"], role:"attacker", icon:"🐉",
+             stats:{hp:380,atk:45,def:22,spd:22,fok:23}, growth:0.06,
+             ability:{name:"Bestienkralle",cost:5,power:90,target:"single",effect:"15% extra attack"}},
+
+            {id:26, name:"Dota-Chimäre 2", rarity:"LEG", types:["MUTATION","DUNKEL"], role:"attacker", icon:"🐲",
+             stats:{hp:380,atk:45,def:22,spd:22,fok:23}, growth:0.06,
+             ability:{name:"Chaosbiss",cost:5,power:85,target:"random",effect:"+50% vs DoT"}},
+
+            {id:27, name:"Spörm", rarity:"EPIC", types:["MUTATION"], role:"support", icon:"🧬",
+             stats:{hp:400,atk:20,def:27,spd:20,fok:28}, growth:0.055,
+             ability:{name:"Genfunke",cost:4,power:0,target:"ally",effect:"Crit+20% Fok+20%"}},
+
+            {id:28, name:"Animasku", rarity:"LEG", types:["DUNKEL"], role:"caster", icon:"🎭",
+             stats:{hp:380,atk:22,def:22,spd:22,fok:46}, growth:0.06,
+             ability:{name:"Maskenfluch",cost:5,power:80,target:"single",effect:"30% Stun"}},
+
+            {id:29, name:"Gremgold", rarity:"MYTH", types:["HIMMEL","GESTEIN"], role:"support", icon:"👑",
+             stats:{hp:480,atk:24,def:32,spd:24,fok:32}, growth:0.065,
+             ability:{name:"Goldsturm",cost:5,power:75,target:"all",effect:"+15% loot"}},
+
+            {id:30, name:"Kodaxos", rarity:"MYTH", types:["ZEIT","DUNKEL"], role:"caster", icon:"📜",
+             stats:{hp:400,atk:24,def:24,spd:24,fok:48}, growth:0.065,
+             ability:{name:"Zeitversiegelung",cost:6,power:0,target:"enemy",effect:"Only basic attack next turn"}},
+
+            {id:31, name:"Wollz", rarity:"COM", types:["NATUR"], role:"tank", icon:"🐑",
+             stats:{hp:400,atk:15,def:25,spd:10,fok:10}, growth:0.04,
+             ability:{name:"Wollwall",cost:3,power:0,target:"team",effect:"Team -5% dmg 2R"}},
+
+            {id:32, name:"Kiesel", rarity:"COM", types:["GESTEIN"], role:"tank", icon:"⚫",
+             stats:{hp:400,atk:15,def:25,spd:10,fok:10}, growth:0.04,
+             ability:{name:"Steinwurf",cost:3,power:65,target:"single",effect:"15% Stun"}},
+
+            {id:33, name:"Funki", rarity:"COM", types:["ELEKTRO"], role:"attacker", icon:"⚡",
+             stats:{hp:250,atk:30,def:15,spd:15,fok:15}, growth:0.04,
+             ability:{name:"Funkenkette",cost:3,power:60,target:"chain",effect:"Chain 3x -20% each"}},
+
+            {id:34, name:"Schattenprank", rarity:"EPIC", types:["DUNKEL"], role:"caster", icon:"😈",
+             stats:{hp:340,atk:20,def:20,spd:20,fok:41}, growth:0.055,
+             ability:{name:"Dunkler Streich",cost:4,power:75,target:"single",effect:"20% SPD-20% FOK-20%"}},
+
+            {id:35, name:"Kristallspitz", rarity:"EPIC", types:["GESTEIN"], role:"tank", icon:"💎",
+             stats:{hp:540,atk:20,def:34,spd:14,fok:13}, growth:0.055,
+             ability:{name:"Kristallpanzer",cost:4,power:0,target:"self",effect:"DEF+50% SPD-20%"}},
+
+            {id:36, name:"Magmaleim", rarity:"UNC", types:["FEUER","SCHLEIM"], role:"tank", icon:"🌋",
+             stats:{hp:440,atk:16,def:28,spd:11,fok:11}, growth:0.045,
+             ability:{name:"Lava-Schleier",cost:4,power:60,target:"all",effect:"20% Burn"}},
+
+            {id:37, name:"Dornling", rarity:"UNC", types:["NATUR","GESTEIN"], role:"tank", icon:"🌵",
+             stats:{hp:440,atk:16,def:28,spd:11,fok:11}, growth:0.045,
+             ability:{name:"Dornenrüstung",cost:3,power:0,target:"self",effect:"20% reflect 2R"}},
+
+            {id:38, name:"Miwow", rarity:"UNC", types:["HIMMEL"], role:"speedster", icon:"😺",
+             stats:{hp:280,atk:22,def:16,spd:28,fok:16}, growth:0.045,
+             ability:{name:"Luftsprung",cost:3,power:65,target:"single",effect:"25% SPD+20%"}},
+
+            {id:39, name:"Moosherz", rarity:"UNC", types:["NATUR"], role:"support", icon:"🍀",
+             stats:{hp:330,atk:16,def:22,spd:16,fok:23}, growth:0.045,
+             ability:{name:"Herzheilung",cost:3,power:0,target:"ally",effect:"Heal 30%"}},
+
+            {id:40, name:"Tick-Tock", rarity:"COM", types:["ZEIT"], role:"caster", icon:"⏱️",
+             stats:{hp:250,atk:15,def:15,spd:15,fok:30}, growth:0.04,
+             ability:{name:"Zeitsprung",cost:3,power:0,target:"ally",effect:"Next turn first"}},
+
+            {id:41, name:"Blattling", rarity:"COM", types:["NATUR"], role:"balanced", icon:"🍃",
+             stats:{hp:300,atk:20,def:20,spd:15,fok:15}, growth:0.04,
+             ability:{name:"Blattsalve",cost:3,power:65,target:"single",effect:"10% Bleed"}},
+
+            {id:42, name:"Stahlflügel", rarity:"RAR", types:["HIMMEL","GESTEIN"], role:"attacker", icon:"🦅",
+             stats:{hp:300,atk:36,def:18,spd:18,fok:18}, growth:0.05,
+             ability:{name:"Stahlsturz",cost:4,power:80,target:"single",effect:"+20% vs NATUR/SCHLEIM"}},
+
+            {id:43, name:"Nachtwind", rarity:"RAR", types:["DUNKEL","HIMMEL"], role:"speedster", icon:"🌑",
+             stats:{hp:300,atk:24,def:18,spd:30,fok:18}, growth:0.05,
+             ability:{name:"Finsterböe",cost:4,power:75,target:"single",effect:"30% Slow"}},
+
+            {id:44, name:"Shuwatte", rarity:"MYTH", types:["NATUR","HIMMEL"], role:"tank", icon:"☁️",
+             stats:{hp:640,atk:24,def:40,spd:16,fok:16}, growth:0.065,
+             ability:{name:"Wolkenkokon",cost:5,power:0,target:"team",effect:"-30% dmg 1R"}},
+
+            {id:45, name:"Flora", rarity:"MYTH", types:["NATUR"], role:"support", icon:"🌺",
+             stats:{hp:480,atk:24,def:32,spd:24,fok:32}, growth:0.065,
+             ability:{name:"Seelenpfote",cost:5,power:0,target:"team",effect:"Heal all 20% + remove debuff"}},
+
+            {id:46, name:"Aika", rarity:"MYTH", types:["ZEIT"], role:"caster", icon:"🌊",
+             stats:{hp:400,atk:24,def:24,spd:24,fok:48}, growth:0.065,
+             ability:{name:"Zeitklinge",cost:6,power:90,target:"single",effect:"Ignore 40% DEF + crystal on kill"}}
+        ];
+
+        const REGIONS = [
+            {id:1, name:"Tal der goldenen Eier", locked:false, completed:false, fragment:1},
+            {id:2, name:"Moosherz-Hain", locked:true, completed:false, fragment:2},
+            {id:3, name:"Kristallklippen", locked:true, completed:false, fragment:3},
+            {id:4, name:"Schattenmoor", locked:true, completed:false, fragment:4},
+            {id:5, name:"Magmagrund", locked:true, completed:false, fragment:5},
+            {id:6, name:"Gefrorene Küste", locked:true, completed:false, fragment:6},
+            {id:7, name:"Chrono-Insel", locked:true, completed:false, fragment:7},
+            {id:8, name:"Himmelsarchipel", locked:true, completed:false, fragment:8},
+            {id:9, name:"Mutationszone", locked:true, completed:false, fragment:9},
+            {id:10, name:"Hauptstadt Eggaria", locked:true, completed:false, fragment:10}
+        ];
+
+        // ========================================
+        // GAME STATE
+        // ========================================
+
+        let gameState = {
+            shells: 0,
+            eccoins: 0,
+            clickPower: 1,
+            ownedEggos: [],
+            team: [],
+            fragments: 0,
+            currentRegion: 1,
+            playerCrystals: 4,
+            enemyCrystals: 4,
+            battleActive: false,
+            breedingSlots: [null, null],
+            questsCompleted: []
+        };
+
+        // ========================================
+        // INITIALIZATION
+        // ========================================
+
+        window.onload = function() {
+            loadGame();
+            initializeGame();
+            startGameLoop();
+        };
+
+        function initializeGame() {
+            // Give starter Eggo
+            if (gameState.ownedEggos.length === 0) {
+                const starter = createEggo(1, 1); // Pobbly level 1
+                gameState.ownedEggos.push(starter);
+                gameState.team.push(starter);
+                showNotification("Willkommen! Pobbly hat sich dir angeschlossen!");
+            }
+
+            updateUI();
+            renderCollection();
+            renderTeam();
+            renderRegions();
+            renderQuests();
+        }
+
+        function startGameLoop() {
+            setInterval(() => {
+                // Passive income
+                gameState.shells += gameState.clickPower * 0.1;
+                updateUI();
+            }, 1000);
+        }
+
+        // ========================================
+        // EGGO CREATION & MANAGEMENT
+        // ========================================
+
+        function createEggo(templateId, level = 1, eliteLevel = 0) {
+            const template = EGGOS_DATA.find(e => e.id === templateId);
+            if (!template) return null;
+
+            const eggo = {
+                id: Date.now() + Math.random(),
+                templateId: template.id,
+                name: template.name,
+                rarity: template.rarity,
+                types: template.types,
+                role: template.role,
+                icon: template.icon,
+                level: level,
+                eliteLevel: eliteLevel,
+                ability: template.ability,
+                currentHP: 0,
+                maxHP: 0,
+                atk: 0,
+                def: 0,
+                spd: 0,
+                fok: 0
+            };
+
+            calculateStats(eggo, template);
+            eggo.currentHP = eggo.maxHP;
+
+            return eggo;
+        }
+
+        function calculateStats(eggo, template) {
+            const L = eggo.level;
+            const growth = template.growth;
+            const elite = eggo.eliteLevel * 0.02;
+
+            eggo.maxHP = Math.round(template.stats.hp * (1 + growth * (L - 1)) * (1 + elite));
+            eggo.atk = Math.round(template.stats.atk * (1 + growth * (L - 1)) * (1 + elite));
+            eggo.def = Math.round(template.stats.def * (1 + growth * (L - 1)) * (1 + elite));
+            eggo.spd = Math.round(template.stats.spd * (1 + growth * (L - 1)) * (1 + elite));
+            eggo.fok = Math.round(template.stats.fok * (1 + growth * (L - 1)) * (1 + elite));
+        }
+
+        // ========================================
+        // EGG CLICKING
+        // ========================================
+
+        function clickEgg() {
+            gameState.shells += gameState.clickPower;
+            gameState.eccoins += 0.1;
+
+            // Visual feedback
+            const egg = document.querySelector('.golden-egg');
+            const clickNum = document.createElement('div');
+            clickNum.className = 'click-number';
+            clickNum.textContent = '+' + gameState.clickPower;
+            clickNum.style.left = (Math.random() * 200 + 50) + 'px';
+            clickNum.style.top = (Math.random() * 100 + 100) + 'px';
+            egg.appendChild(clickNum);
+
+            setTimeout(() => clickNum.remove(), 1000);
+
+            updateUI();
+        }
+
+        // ========================================
+        // GACHA SYSTEM
+        // ========================================
+
+        function openGacha() {
+            if (gameState.shells < 100) {
+                showNotification("Nicht genug Schalen!");
+                return;
+            }
+
+            gameState.shells -= 100;
+
+            // Rarity chances
+            const roll = Math.random();
+            let rarity;
+            if (roll < 0.5) rarity = "COM";
+            else if (roll < 0.75) rarity = "UNC";
+            else if (roll < 0.90) rarity = "RAR";
+            else if (roll < 0.97) rarity = "EPIC";
+            else if (roll < 0.995) rarity = "LEG";
+            else rarity = "MYTH";
+
+            const possible = EGGOS_DATA.filter(e => e.rarity === rarity);
+            const chosen = possible[Math.floor(Math.random() * possible.length)];
+
+            const newEggo = createEggo(chosen.id, 1);
+            gameState.ownedEggos.push(newEggo);
+
+            showNotification(`🎉 Du hast ${newEggo.name} (${rarity}) erhalten!`);
+            renderCollection();
+            updateUI();
+        }
+
+        // ========================================
+        // BATTLE SYSTEM
+        // ========================================
+
+        function startBattle() {
+            if (gameState.team.length === 0) {
+                showNotification("Kein Team ausgewählt!");
+                return;
+            }
+
+            // Reset HP
+            gameState.team.forEach(e => e.currentHP = e.maxHP);
+
+            // Create enemy team
+            const enemyLevel = Math.min(gameState.currentRegion * 2, 15);
+            const enemyTeam = [];
+            for (let i = 0; i < 3; i++) {
+                const template = EGGOS_DATA[Math.floor(Math.random() * EGGOS_DATA.length)];
+                const enemy = createEggo(template.id, enemyLevel);
+                enemyTeam.push(enemy);
+            }
+
+            gameState.battleActive = true;
+            gameState.playerCrystals = 4;
+            gameState.enemyCrystals = 4;
+            gameState.currentBattle = {
+                playerTeam: [...gameState.team],
+                enemyTeam: enemyTeam,
+                turn: 1
+            };
+
+            renderBattle();
+            addBattleLog("⚔️ Kampf gestartet!");
+
+            // Start first turn
+            setTimeout(() => battleTurn(), 500);
+        }
+
+        function battleTurn() {
+            if (!gameState.battleActive) return;
+
+            const battle = gameState.currentBattle;
+
+            // Refill crystals
+            gameState.playerCrystals = Math.min(gameState.playerCrystals + 4, 10);
+            gameState.enemyCrystals = Math.min(gameState.enemyCrystals + 4, 10);
+
+            addBattleLog(`--- Runde ${battle.turn} ---`);
+
+            // Determine turn order
+            const allCombatants = [
+                ...battle.playerTeam.map(e => ({eggo: e, isPlayer: true})),
+                ...battle.enemyTeam.map(e => ({eggo: e, isPlayer: false}))
+            ].filter(c => c.eggo.currentHP > 0)
+             .sort((a, b) => b.eggo.spd - a.eggo.spd);
+
+            // AI actions for enemies
+            allCombatants.forEach(combatant => {
+                if (!combatant.isPlayer && combatant.eggo.currentHP > 0) {
+                    executeEnemyAction(combatant.eggo);
+                }
+            });
+
+            battle.turn++;
+            renderBattle();
+
+            // Check win/loss
+            const playerAlive = battle.playerTeam.some(e => e.currentHP > 0);
+            const enemyAlive = battle.enemyTeam.some(e => e.currentHP > 0);
+
+            if (!enemyAlive) {
+                endBattle(true);
+            } else if (!playerAlive) {
+                endBattle(false);
+            } else {
+                setTimeout(() => battleTurn(), 2000);
+            }
+        }
+
+        function executeEnemyAction(enemy) {
+            const targets = gameState.currentBattle.playerTeam.filter(e => e.currentHP > 0);
+            if (targets.length === 0) return;
+
+            const target = targets[Math.floor(Math.random() * targets.length)];
+
+            // Simple AI: use ability if enough crystals, otherwise basic attack
+            if (gameState.enemyCrystals >= enemy.ability.cost && Math.random() < 0.6) {
+                gameState.enemyCrystals -= enemy.ability.cost;
+                const damage = calculateDamage(enemy, target, enemy.ability.power);
+                target.currentHP = Math.max(0, target.currentHP - damage);
+                addBattleLog(`${enemy.name} nutzt ${enemy.ability.name} → ${target.name} (-${damage} HP)`);
+            } else {
+                const damage = calculateDamage(enemy, target, 40);
+                target.currentHP = Math.max(0, target.currentHP - damage);
+                addBattleLog(`${enemy.name} greift ${target.name} an (-${damage} HP)`);
+            }
+        }
+
+        function calculateDamage(attacker, defender, power) {
+            const baseDmg = power * (attacker.atk / 50);
+            const reduction = defender.def / (defender.def + 100);
+            const finalDmg = Math.round(baseDmg * (1 - reduction) * (0.9 + Math.random() * 0.2));
+            return Math.max(1, finalDmg);
+        }
+
+        function usePlayerAbility(eggoId, abilityIndex) {
+            const eggo = gameState.currentBattle.playerTeam.find(e => e.id === eggoId);
+            if (!eggo || eggo.currentHP <= 0) return;
+
+            const ability = eggo.ability;
+
+            if (gameState.playerCrystals < ability.cost) {
+                showNotification("Nicht genug Kristalle!");
+                return;
+            }
+
+            gameState.playerCrystals -= ability.cost;
+
+            const enemies = gameState.currentBattle.enemyTeam.filter(e => e.currentHP > 0);
+            if (enemies.length === 0) return;
+
+            const target = enemies[0]; // Simple targeting
+
+            if (ability.power > 0) {
+                const damage = calculateDamage(eggo, target, ability.power);
+                target.currentHP = Math.max(0, target.currentHP - damage);
+                addBattleLog(`${eggo.name} nutzt ${ability.name} → ${target.name} (-${damage} HP)`);
+            } else {
+                // Support ability
+                addBattleLog(`${eggo.name} nutzt ${ability.name}`);
+            }
+
+            renderBattle();
+        }
+
+        function endBattle(victory) {
+            gameState.battleActive = false;
+
+            if (victory) {
+                const reward = 100 * gameState.currentRegion;
+                gameState.shells += reward;
+                gameState.eccoins += 10;
+                addBattleLog(`🎉 SIEG! +${reward} Schalen`);
+                showNotification("Gewonnen! +" + reward + " Schalen");
+            } else {
+                addBattleLog("💀 NIEDERLAGE!");
+                showNotification("Verloren! Versuche es erneut.");
+            }
+
+            updateUI();
+        }
+
+        function addBattleLog(message) {
+            const log = document.getElementById('battleLog');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.textContent = message;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function renderBattle() {
+            if (!gameState.battleActive || !gameState.currentBattle) return;
+
+            const battle = gameState.currentBattle;
+
+            // Render player team
+            const playerDiv = document.getElementById('playerTeamBattle');
+            playerDiv.innerHTML = battle.playerTeam.map(e => `
+                <div class="battle-eggo" style="${e.currentHP <= 0 ? 'opacity:0.5' : ''}">
+                    <div>
+                        <div>${e.icon} ${e.name} Lv${e.level}</div>
+                        <div class="eggo-hp">
+                            <div class="eggo-hp-fill" style="width: ${(e.currentHP/e.maxHP)*100}%"></div>
+                        </div>
+                        <small>${e.currentHP}/${e.maxHP} HP</small>
+                    </div>
+                    ${e.currentHP > 0 ? `<button onclick="usePlayerAbility(${e.id})" class="ability-btn">
+                        ${e.ability.name}<br>
+                        <span class="ability-cost">💎${e.ability.cost}</span>
+                    </button>` : ''}
+                </div>
+            `).join('');
+
+            // Render enemy team
+            const enemyDiv = document.getElementById('enemyTeamBattle');
+            enemyDiv.innerHTML = battle.enemyTeam.map(e => `
+                <div class="battle-eggo" style="${e.currentHP <= 0 ? 'opacity:0.5' : ''}">
+                    <div>
+                        <div>${e.icon} ${e.name} Lv${e.level}</div>
+                        <div class="eggo-hp">
+                            <div class="eggo-hp-fill" style="width: ${(e.currentHP/e.maxHP)*100}%"></div>
+                        </div>
+                        <small>${e.currentHP}/${e.maxHP} HP</small>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('playerCrystals').textContent = gameState.playerCrystals;
+            document.getElementById('enemyCrystals').textContent = gameState.enemyCrystals;
+        }
+
+        // ========================================
+        // BREEDING SYSTEM
+        // ========================================
+
+        let selectedBreedingSlot = null;
+
+        function selectBreedingSlot(slotNum) {
+            selectedBreedingSlot = slotNum;
+            showEggoSelector(slotNum);
+        }
+
+        function showEggoSelector(slotNum) {
+            const eggoList = gameState.ownedEggos.map(e => `
+                <div class="eggo-card rarity-${e.rarity}" onclick="selectEggoForBreeding(${e.id}, ${slotNum})">
+                    <div class="eggo-icon">${e.icon}</div>
+                    <div class="eggo-name">${e.name}</div>
+                    <div class="eggo-level">Lv${e.level}</div>
+                </div>
+            `).join('');
+
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <span class="close-modal" onclick="this.parentElement.parentElement.remove()">×</span>
+                    <h2>Wähle ein Eggo</h2>
+                    <div class="collection-grid scrollbar-custom" style="max-height: 400px;">
+                        ${eggoList}
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function selectEggoForBreeding(eggoId, slotNum) {
+            const eggo = gameState.ownedEggos.find(e => e.id === eggoId);
+            if (!eggo) return;
+
+            gameState.breedingSlots[slotNum - 1] = eggo;
+
+            const slotDiv = document.getElementById(`breedSlot${slotNum}`);
+            slotDiv.className = 'breeding-slot filled';
+            slotDiv.innerHTML = `
+                <div>
+                    <div style="font-size: 2em;">${eggo.icon}</div>
+                    <div style="font-size: 0.8em;">${eggo.name}</div>
+                </div>
+            `;
+
+            document.querySelectorAll('.modal').forEach(m => m.remove());
+        }
+
+        function startBreeding() {
+            const [parent1, parent2] = gameState.breedingSlots;
+
+            if (!parent1 || !parent2) {
+                showNotification("Wähle zwei Eggos zum Züchten!");
+                return;
+            }
+
+            if (gameState.shells < 500) {
+                showNotification("Nicht genug Schalen! (500 benötigt)");
+                return;
+            }
+
+            gameState.shells -= 500;
+
+            // Breeding logic: 70% common parent, 20% uncommon, 10% mutation
+            let resultTemplate;
+            const roll = Math.random();
+
+            // Check for mutation chance (if one parent is Spörm)
+            const hasSporm = parent1.name === "Spörm" || parent2.name === "Spörm";
+            const canMutate = hasSporm && (parent1.name === "Pobbly" || parent2.name === "Pobbly" ||
+                                           parent1.name === "Glimmu" || parent2.name === "Glimmu" ||
+                                           parent1.name === "Rasier" || parent2.name === "Rasier");
+
+            if (canMutate && roll < 0.15) {
+                // Mutation!
+                if (parent1.name === "Pobbly" || parent2.name === "Pobbly") {
+                    resultTemplate = EGGOS_DATA.find(e => e.name === "Pobshow");
+                } else if (parent1.name === "Glimmu" || parent2.name === "Glimmu") {
+                    resultTemplate = EGGOS_DATA.find(e => e.name === "Gliffer");
+                } else if (parent1.name === "Rasier" || parent2.name === "Rasier") {
+                    resultTemplate = EGGOS_DATA.find(e => e.name === "Rasierditsch");
+                }
+                showNotification("🌟 MUTATION! " + resultTemplate.name + " geboren!");
+            } else if (roll < 0.7) {
+                resultTemplate = EGGOS_DATA.find(e => e.id === parent1.templateId);
+            } else {
+                resultTemplate = EGGOS_DATA.find(e => e.id === parent2.templateId);
+            }
+
+            const child = createEggo(resultTemplate.id, 1);
+            gameState.ownedEggos.push(child);
+
+            document.getElementById('breedingResult').innerHTML = `
+                <div style="background: rgba(0,255,0,0.2); padding: 20px; border-radius: 10px;">
+                    <h3>🥚 Ei geschlüpft!</h3>
+                    <div style="font-size: 3em; margin: 10px 0;">${child.icon}</div>
+                    <div style="font-size: 1.3em;">${child.name} (${child.rarity})</div>
+                </div>
+            `;
+
+            // Reset slots
+            gameState.breedingSlots = [null, null];
+            document.getElementById('breedSlot1').className = 'breeding-slot';
+            document.getElementById('breedSlot1').innerHTML = '<span style="font-size: 2em;">+</span>';
+            document.getElementById('breedSlot2').className = 'breeding-slot';
+            document.getElementById('breedSlot2').innerHTML = '<span style="font-size: 2em;">+</span>';
+
+            renderCollection();
+            updateUI();
+        }
+
+        // ========================================
+        // UI RENDERING
+        // ========================================
+
+        function updateUI() {
+            document.getElementById('shellsDisplay').textContent = Math.floor(gameState.shells);
+            document.getElementById('eccoinsDisplay').textContent = Math.floor(gameState.eccoins);
+            document.getElementById('fragmentsDisplay').textContent = `${gameState.fragments}/10`;
+            document.getElementById('eggoCountDisplay').textContent = gameState.ownedEggos.length;
+            document.getElementById('clickPower').textContent = gameState.clickPower;
+
+            // Update fragments display
+            const fragments = document.querySelectorAll('.fragment');
+            fragments.forEach((f, i) => {
+                if (i < gameState.fragments) {
+                    f.classList.remove('locked');
+                }
+            });
+        }
+
+        function renderCollection() {
+            const grid = document.getElementById('collectionGrid');
+            grid.innerHTML = gameState.ownedEggos.map(e => `
+                <div class="eggo-card rarity-${e.rarity}" onclick="showEggoDetails(${e.id})">
+                    <div class="eggo-icon">${e.icon}</div>
+                    <div class="eggo-name">${e.name}</div>
+                    <div class="eggo-level">Lv${e.level} ${e.eliteLevel > 0 ? '+' + e.eliteLevel : ''}</div>
+                    <div style="display: flex; gap: 3px; justify-content: center; flex-wrap: wrap;">
+                        ${e.types.map(t => `<span class="type-badge type-${t}">${t}</span>`).join('')}
+                    </div>
+                    <div class="eggo-hp">
+                        <div class="eggo-hp-fill" style="width: 100%"></div>
+                    </div>
+                    <small>${e.currentHP}/${e.maxHP} HP</small>
+                </div>
+            `).join('');
+        }
+
+        function showEggoDetails(eggoId) {
+            const eggo = gameState.ownedEggos.find(e => e.id === eggoId);
+            if (!eggo) return;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <span class="close-modal" onclick="this.parentElement.parentElement.remove()">×</span>
+                    <div class="modal-header">${eggo.icon} ${eggo.name}</div>
+                    <div style="text-align: center; margin: 15px 0;">
+                        <span class="type-badge rarity-${eggo.rarity}">${eggo.rarity}</span>
+                        ${eggo.types.map(t => `<span class="type-badge type-${t}">${t}</span>`).join('')}
+                    </div>
+                    <div class="stat-grid">
+                        <div class="stat-cell">❤️ HP: ${eggo.maxHP}</div>
+                        <div class="stat-cell">⚔️ ATK: ${eggo.atk}</div>
+                        <div class="stat-cell">🛡️ DEF: ${eggo.def}</div>
+                        <div class="stat-cell">⚡ SPD: ${eggo.spd}</div>
+                        <div class="stat-cell">🎯 FOK: ${eggo.fok}</div>
+                        <div class="stat-cell">⭐ Level: ${eggo.level}</div>
+                    </div>
+                    <div style="background: rgba(0,100,200,0.3); padding: 15px; border-radius: 10px; margin: 15px 0;">
+                        <h3>${eggo.ability.name}</h3>
+                        <div>💎 Kosten: ${eggo.ability.cost}</div>
+                        <div>⚡ Power: ${eggo.ability.power}</div>
+                        <div>🎯 Ziel: ${eggo.ability.target}</div>
+                        <div>✨ ${eggo.ability.effect}</div>
+                    </div>
+                    <button onclick="levelUpEggo(${eggo.id})" style="width: 100%;">
+                        Level Up (${eggo.level * 50} Schalen)
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function levelUpEggo(eggoId) {
+            const eggo = gameState.ownedEggos.find(e => e.id === eggoId);
+            if (!eggo) return;
+
+            const cost = eggo.level * 50;
+            if (gameState.shells < cost) {
+                showNotification("Nicht genug Schalen!");
+                return;
+            }
+
+            if (eggo.level >= 15) {
+                showNotification("Max Level erreicht!");
+                return;
+            }
+
+            gameState.shells -= cost;
+            eggo.level++;
+
+            const template = EGGOS_DATA.find(e => e.id === eggo.templateId);
+            calculateStats(eggo, template);
+            eggo.currentHP = eggo.maxHP;
+
+            showNotification(`${eggo.name} ist jetzt Level ${eggo.level}!`);
+            renderCollection();
+            updateUI();
+
+            document.querySelectorAll('.modal').forEach(m => m.remove());
+        }
+
+        function renderTeam() {
+            const teamDiv = document.getElementById('teamSelection');
+            teamDiv.innerHTML = gameState.ownedEggos.map(e => {
+                const inTeam = gameState.team.some(t => t.id === e.id);
+                return `
+                    <div class="eggo-card rarity-${e.rarity} ${inTeam ? 'selected' : ''}"
+                         onclick="toggleTeamMember(${e.id})">
+                        <div class="eggo-icon">${e.icon}</div>
+                        <div class="eggo-name">${e.name}</div>
+                        <div class="eggo-level">Lv${e.level}</div>
+                        ${inTeam ? '<div style="color: #0f0;">✓ Im Team</div>' : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleTeamMember(eggoId) {
+            const eggo = gameState.ownedEggos.find(e => e.id === eggoId);
+            if (!eggo) return;
+
+            const index = gameState.team.findIndex(e => e.id === eggoId);
+            if (index >= 0) {
+                gameState.team.splice(index, 1);
+            } else {
+                if (gameState.team.length >= 3) {
+                    showNotification("Maximale Teamgröße: 3 Eggos!");
+                    return;
+                }
+                gameState.team.push(eggo);
+            }
+
+            renderTeam();
+        }
+
+        function confirmTeam() {
+            showNotification(`Team gespeichert: ${gameState.team.map(e => e.name).join(', ')}`);
+        }
+
+        function autoSelectTeam() {
+            gameState.team = gameState.ownedEggos
+                .sort((a, b) => b.atk - a.atk)
+                .slice(0, 3);
+            renderTeam();
+            showNotification("Stärkstes Team ausgewählt!");
+        }
+
+        function renderRegions() {
+            const regionDiv = document.getElementById('regionSelect');
+            regionDiv.innerHTML = REGIONS.map(r => `
+                <div class="region-card ${r.locked ? 'locked' : ''} ${r.completed ? 'completed' : ''}"
+                     onclick="selectRegion(${r.id})">
+                    <h3>${r.name}</h3>
+                    <div>Fragment ${r.fragment}</div>
+                    ${r.completed ? '<div style="color: #0f0;">✓ Abgeschlossen</div>' : ''}
+                    ${r.locked ? '<div>🔒 Gesperrt</div>' : ''}
+                </div>
+            `).join('');
+        }
+
+        function selectRegion(regionId) {
+            const region = REGIONS.find(r => r.id === regionId);
+            if (!region || region.locked) {
+                showNotification("Diese Region ist noch gesperrt!");
+                return;
+            }
+
+            gameState.currentRegion = regionId;
+            showNotification(`Reise nach: ${region.name}`);
+            switchTab('battle');
+        }
+
+        function renderQuests() {
+            const questDiv = document.getElementById('questList');
+            questDiv.innerHTML = `
+                <div style="padding: 10px; background: rgba(255,255,255,0.1); border-radius: 8px; margin: 5px 0;">
+                    📜 Sammle 500 Schalen
+                    <div style="margin-top: 5px;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${Math.min((gameState.shells/500)*100, 100)}%">
+                                ${Math.floor(gameState.shells)}/500
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="padding: 10px; background: rgba(255,255,255,0.1); border-radius: 8px; margin: 5px 0;">
+                    🥚 Sammle 10 Eggos
+                    <div style="margin-top: 5px;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${Math.min((gameState.ownedEggos.length/10)*100, 100)}%">
+                                ${gameState.ownedEggos.length}/10
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ========================================
+        // TAB SWITCHING
+        // ========================================
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            if (tabName === 'team') renderTeam();
+            if (tabName === 'collection') renderCollection();
+            if (tabName === 'story') renderRegions();
+        }
+
+        // ========================================
+        // SAVE/LOAD
+        // ========================================
+
+        function saveGame() {
+            localStorage.setItem('eggaria_save', JSON.stringify(gameState));
+            showNotification("💾 Spiel gespeichert!");
+        }
+
+        function loadGame() {
+            const saved = localStorage.getItem('eggaria_save');
+            if (saved) {
+                try {
+                    const loaded = JSON.parse(saved);
+                    gameState = {...gameState, ...loaded};
+                    showNotification("💾 Spielstand geladen!");
+                } catch(e) {
+                    console.error("Fehler beim Laden:", e);
+                }
+            }
+        }
+
+        // ========================================
+        // UTILITIES
+        // ========================================
+
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+
+        // Auto-save every 30 seconds
+        setInterval(saveGame, 30000);
+    </script>
+</body>
+</html>
